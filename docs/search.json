@@ -4,7 +4,7 @@
     "href": "index.html",
     "title": "Causal Inference: What If",
     "section": "",
-    "text": "Preface\nR code for the programs in Part II of Hernán and Robins (2020), chapters 11 to 17. Every program is worked twice:\nEach program ends with a table that puts the two side by side, next to the number printed in the book (August 2026 edition). The table is also a test: converge() stops the render if the two routes disagree. “Matches book” compares at the number of decimals the book prints, and rows that do not match are shaded. Where things do not line up lists them all.",
+    "text": "Preface\nR code for the programs in Part II of Causal Inference: What If (Hernán and Robins 2020), chapters 11 to 17. Every program is worked twice:\nEach program ends with a table that puts the two side by side, next to the number printed in the book (August 2026 edition). The table is also a test: converge() stops the render if the two routes disagree. “Matches book” compares at the number of decimals the book prints, and rows that do not match are shaded. Where things do not line up lists them all.",
     "crumbs": [
       "Preface"
     ]
@@ -50,11 +50,21 @@
     ]
   },
   {
+    "objectID": "index.html#reference",
+    "href": "index.html#reference",
+    "title": "Causal Inference: What If",
+    "section": "Reference",
+    "text": "Reference\nHernán MA, Robins JM (2020). Causal Inference: What If. Boca Raton: Chapman & Hall/CRC.",
+    "crumbs": [
+      "Preface"
+    ]
+  },
+  {
     "objectID": "index.html#credits",
     "href": "index.html#credits",
     "title": "Causal Inference: What If",
     "section": "Credits",
-    "text": "Credits\nThis started as a fork of cibookex-r by Tom Palmer, built on R code by Joy Shi and Sean McGrath.\n\n\n\n\nHernán, Miguel A, and James M Robins. 2020. Causal Inference: What If. Boca Raton: Chapman & Hall/CRC.",
+    "text": "Credits\nThis started as a fork of cibookex-r by Tom Palmer, built on R code by Joy Shi and Sean McGrath.",
     "crumbs": [
       "Preface"
     ]

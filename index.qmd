@@ -1,6 +1,6 @@
 # Preface {.unnumbered}
 
-R code for the programs in Part II of @ci-book, chapters 11 to 17.
+R code for the programs in Part II of [*Causal Inference: What If*](https://miguelhernan.org/whatifbook) (Hernán and Robins 2020), chapters 11 to 17.
 Every program is worked twice:
 
 - **By hand**: group means, sums, ratios and, where a model has many covariates, a few lines of matrix algebra.
@@ -48,6 +48,10 @@ quarto render
 
 Results are frozen in `_freeze/`, so a chapter only re-runs when its own `.qmd` changes.
 After editing a file in `R/`, delete `_freeze/` to force a full re-run.
+
+## Reference
+
+Hernán MA, Robins JM (2020). *Causal Inference: What If*. Boca Raton: Chapman & Hall/CRC.
 
 ## Credits
 

@@ -22,8 +22,6 @@ book:
     - chapters/discrepancies.qmd
     - chapters/session_info.qmd
 
-bibliography: bibliography.bib
-
 format:
   html:
     theme: cosmo

@@ -61,26 +61,7 @@ div.sourceCode
 @media screen {
 pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
-/* CSS for citations */
-div.csl-bib-body { }
-div.csl-entry {
-  clear: both;
-}
-.hanging-indent div.csl-entry {
-  margin-left:2em;
-  text-indent:-2em;
-}
-div.csl-left-margin {
-  min-width:2em;
-  float:left;
-}
-div.csl-right-inline {
-  margin-left:2em;
-  padding-left:1em;
-}
-div.csl-indent {
-  margin-left: 2em;
-}</style>
+</style>
 
 
 <script src="site_libs/quarto-nav/quarto-nav.js"></script>
@@ -271,6 +252,7 @@ window.Quarto = {
   <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
   <li><a href="#regression-by-hand" id="toc-regression-by-hand" class="nav-link" data-scroll-target="#regression-by-hand">Regression by hand</a></li>
   <li><a href="#rendering" id="toc-rendering" class="nav-link" data-scroll-target="#rendering">Rendering</a></li>
+  <li><a href="#reference" id="toc-reference" class="nav-link" data-scroll-target="#reference">Reference</a></li>
   <li><a href="#credits" id="toc-credits" class="nav-link" data-scroll-target="#credits">Credits</a></li>
   </ul></li>
   </ul>
@@ -301,7 +283,7 @@ window.Quarto = {
 
 <section id="preface" class="level1 unnumbered">
 <h1 class="unnumbered">Preface</h1>
-<p>R code for the programs in Part II of <span class="citation" data-cites="ci-book">Hernán and Robins (<a href="#ref-ci-book" role="doc-biblioref">2020</a>)</span>, chapters 11 to 17. Every program is worked twice:</p>
+<p>R code for the programs in Part II of <a href="https://miguelhernan.org/whatifbook"><em>Causal Inference: What If</em></a> (Hernán and Robins 2020), chapters 11 to 17. Every program is worked twice:</p>
 <ul>
 <li><strong>By hand</strong>: group means, sums, ratios and, where a model has many covariates, a few lines of matrix algebra.</li>
 <li><strong>Modern</strong>: the functions you would use in practice (<code>lm()</code>/<code>glm()</code> with <code>marginaleffects</code>, <code>WeightIt</code>, <code>survey</code>, <code>ivreg</code>, <code>survival</code>).</li>
@@ -417,16 +399,15 @@ window.Quarto = {
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> render</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Results are frozen in <code>_freeze/</code>, so a chapter only re-runs when its own <code>.qmd</code> changes. After editing a file in <code>R/</code>, delete <code>_freeze/</code> to force a full re-run.</p>
 </section>
+<section id="reference" class="level2">
+<h2 class="anchored" data-anchor-id="reference">Reference</h2>
+<p>Hernán MA, Robins JM (2020). <em>Causal Inference: What If</em>. Boca Raton: Chapman &amp; Hall/CRC.</p>
+</section>
 <section id="credits" class="level2">
 <h2 class="anchored" data-anchor-id="credits">Credits</h2>
 <p>This started as a fork of <a href="https://github.com/remlapmot/cibookex-r">cibookex-r</a> by Tom Palmer, built on R code by Joy Shi and Sean McGrath.</p>
 
 
-<div id="refs" class="references csl-bib-body hanging-indent" role="list">
-<div id="ref-ci-book" class="csl-entry" role="listitem">
-Hernán, Miguel A, and James M Robins. 2020. <em>Causal Inference: What If</em>. Boca Raton: Chapman &amp; Hall/CRC.
-</div>
-</div>
 </section>
 </section>
 
