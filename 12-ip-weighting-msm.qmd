@@ -1,0 +1,638 @@
+# 12. IP weighting and marginal structural models
+
+```{r}
+#| label: setup
+source(here::here("R", "setup.R"))
+library(WeightIt)
+library(cobalt)
+
+nhefs <- read_nhefs()
+nhefs_obs <- filter(nhefs, cens == 0)
+```
+
+Until Program 12.7 the analysis is restricted to the 1566 people with a 1982 weight.
+The estimand is $E[Y^{a=1}] - E[Y^{a=0}]$, the average causal effect of quitting on weight gain.
+
+## Program 12.1: descriptive statistics
+
+### By hand
+
+```{r}
+#| label: crude-by-hand
+crude <- nhefs_obs |>
+  summarise(n = n(), mean = mean(wt82_71), var = var(wt82_71), .by = qsmk) |>
+  arrange(qsmk)
+crude
+
+crude_diff <- crude$mean[2] - crude$mean[1]
+crude_s2 <- sum((crude$n - 1) * crude$var) / (sum(crude$n) - 2)
+crude_se <- sqrt(crude_s2 * sum(1 / crude$n))
+```
+
+### Modern
+
+```{r}
+#| label: crude-modern
+crude_fit <- lm(wt82_71 ~ qsmk, data = nhefs_obs)
+crude_modern <- avg_comparisons(crude_fit, variables = "qsmk")
+crude_modern
+```
+
+```{r}
+#| label: table-12-1
+nhefs_obs |>
+  summarise(
+    `Age, years` = mean(age),
+    `Men, %` = 100 * mean(sex == 0),
+    `White, %` = 100 * mean(race == 0),
+    `University, %` = 100 * mean(education == 5),
+    `Weight, kg` = mean(wt71),
+    `Cigarettes/day` = mean(smokeintensity),
+    `Years smoking` = mean(smokeyrs),
+    `Little exercise, %` = 100 * mean(exercise == 2),
+    `Inactive life, %` = 100 * mean(active == 2),
+    .by = qsmk
+  ) |>
+  pivot_longer(-qsmk, names_to = "Mean baseline characteristic") |>
+  mutate(qsmk = str_c("A = ", qsmk)) |>
+  pivot_wider(names_from = qsmk) |>
+  select(1, `A = 1`, `A = 0`) |>
+  gt::gt(caption = "Table 12.1") |>
+  gt::fmt_number(-1, decimals = 1)
+```
+
+### Agreement
+
+```{r}
+#| label: crude-converge
+tibble(
+  quantity = c("E[Y | A = 1]", "E[Y | A = 0]", "Difference", "  lower 95%", "  upper 95%"),
+  by_hand = c(crude$mean[2:1], crude_diff + c(0, -1, 1) * qnorm(0.975) * crude_se),
+  modern = c(
+    sum(coef(crude_fit)), coef(crude_fit)[[1]],
+    crude_modern$estimate, crude_modern$conf.low, crude_modern$conf.high
+  ),
+  book = c("4.5", "2.0", "2.5", "1.7", "3.4")
+) |>
+  converge()
+```
+
+## Program 12.2: IP weights
+
+The weight is $W^A = 1 / f(A \mid L)$.
+With nine confounders, $\Pr[A = 1 \mid L]$ needs a model, here a logistic regression.
+
+### By hand
+
+```{r}
+#| label: weights-by-hand
+ps_formula <- reformulate(l_terms, response = "qsmk")
+x_ps <- model.matrix(ps_formula, data = nhefs_obs)
+ps_hand <- logit_by_hand(x_ps, nhefs_obs$qsmk)
+
+weighted <- nhefs_obs |>
+  mutate(
+    ps = ps_hand$fitted,
+    w = 1 / if_else(qsmk == 1, ps, 1 - ps)
+  )
+
+weighted |> summarise(min = min(w), mean = mean(w), max = max(w))
+```
+
+The IP weighted mean in each arm is a ratio of weighted sums (the Hajek estimator, Technical Point 12.1).
+Its robust variance is also a ratio of sums, and the arms are independent, so variances add.
+
+```{r}
+#| label: hajek-by-hand
+weighted_means <- function(data, y, w, by = "qsmk") {
+  data |>
+    summarise(
+      mean = sum({{ w }} * {{ y }}) / sum({{ w }}),
+      var = sum({{ w }}^2 * ({{ y }} - mean)^2) / sum({{ w }})^2,
+      .by = all_of(by)
+    ) |>
+    arrange(pick(all_of(by)))
+}
+
+contrast <- function(means) {
+  diff <- means$mean[2] - means$mean[1]
+  diff + c(estimate = 0, low = -1, high = 1) * qnorm(0.975) * sqrt(sum(means$var))
+}
+
+ipw_hand <- weighted |> weighted_means(wt82_71, w)
+ipw_hand
+contrast(ipw_hand)
+```
+
+In the pseudo-population the measured confounders are balanced:
+
+```{r}
+#| label: balance
+weighted |>
+  summarise(
+    across(c(sex, race, age, smokeintensity, smokeyrs, wt71), \(v) weighted.mean(v, w)),
+    .by = qsmk
+  )
+```
+
+Positivity is only met thanks to the model.
+Among white women aged 66 or 67 nobody quit:
+
+```{r}
+#| label: positivity
+nhefs_obs |>
+  filter(race == 0, sex == 1, between(age, 65, 69)) |>
+  summarise(n = n(), quit = sum(qsmk), .by = age) |>
+  arrange(age)
+```
+
+### Modern
+
+```{r}
+#| label: ipw-modern
+ps_fit <- glm(ps_formula, family = binomial(), data = nhefs_obs)
+
+weighted_modern <- nhefs_obs |>
+  mutate(
+    ps = fitted(ps_fit),
+    w = 1 / if_else(qsmk == 1, ps, 1 - ps)
+  )
+
+msm_w <- lm(wt82_71 ~ qsmk, data = weighted_modern, weights = w)
+ipw_modern <- avg_comparisons(msm_w, variables = "qsmk", vcov = "HC0")
+ipw_modern
+```
+
+`survey::svyglm()` and `geepack::geeglm()` fit the same model with the same kind of robust variance.
+`svyglm()` multiplies it by $n / (n - 1)$.
+
+```{r}
+#| label: ipw-other-packages
+design <- survey::svydesign(ids = ~1, weights = ~w, data = weighted_modern)
+fit_svy <- survey::svyglm(wt82_71 ~ qsmk, design = design)
+fit_gee <- geepack::geeglm(
+  wt82_71 ~ qsmk,
+  data = weighted_modern, weights = w, id = seqn, corstr = "independence"
+)
+
+tibble(
+  route = c("by hand", "lm + HC0", "geeglm", "svyglm"),
+  estimate = c(
+    contrast(ipw_hand)[["estimate"]], coef(msm_w)[["qsmk"]],
+    coef(fit_gee)[["qsmk"]], coef(fit_svy)[["qsmk"]]
+  ),
+  se = c(
+    sqrt(sum(ipw_hand$var)), ipw_modern$std.error,
+    sqrt(vcov(fit_gee)[2, 2]), sqrt(vcov(fit_svy)[2, 2])
+  )
+)
+```
+
+### Agreement
+
+```{r}
+#| label: ipw-converge
+tibble(
+  quantity = c("Minimum weight", "Maximum weight", "Effect", "  lower 95%", "  upper 95%"),
+  by_hand = c(range(weighted$w), contrast(ipw_hand)),
+  modern = c(
+    range(weighted_modern$w),
+    ipw_modern$estimate, ipw_modern$conf.low, ipw_modern$conf.high
+  ),
+  book = c("1.05", "16.7", "3.4", "2.4", "4.5")
+) |>
+  converge()
+```
+
+## Program 12.3: stabilized IP weights
+
+The numerator becomes $f(A)$: $SW^A = f(A) / f(A \mid L)$.
+
+### By hand
+
+```{r}
+#| label: sw-by-hand
+weighted <- weighted |>
+  mutate(
+    p_quit = mean(qsmk),
+    sw = if_else(qsmk == 1, p_quit / ps, (1 - p_quit) / (1 - ps))
+  )
+
+weighted |> summarise(min = min(sw), mean = mean(sw), max = max(sw))
+sw_hand <- weighted |> weighted_means(wt82_71, sw)
+```
+
+### Modern
+
+```{r}
+#| label: sw-modern
+num_fit <- glm(qsmk ~ 1, family = binomial(), data = nhefs_obs)
+
+weighted_modern <- weighted_modern |>
+  mutate(sw = w * if_else(qsmk == 1, fitted(num_fit), 1 - fitted(num_fit)))
+
+msm_sw <- lm(wt82_71 ~ qsmk, data = weighted_modern, weights = sw)
+sw_modern <- avg_comparisons(msm_sw, variables = "qsmk", vcov = "HC0")
+```
+
+### Agreement
+
+```{r}
+#| label: sw-converge
+tibble(
+  quantity = c("Minimum weight", "Maximum weight", "Effect", "  lower 95%", "  upper 95%"),
+  by_hand = c(range(weighted$sw), contrast(sw_hand)),
+  modern = c(
+    range(weighted_modern$sw),
+    sw_modern$estimate, sw_modern$conf.low, sw_modern$conf.high
+  ),
+  book = c("0.33", "4.30", "3.4", "2.4", "4.5")
+) |>
+  converge()
+```
+
+Stabilizing changes nothing here because the marginal structural model is saturated: within an arm every weight is multiplied by the same constant.
+
+### Balance
+
+The standardized mean difference is the difference in (weighted) means over the pooled unweighted standard deviation.
+Below 0.1 is the usual rule of thumb.
+
+```{r}
+#| label: smd-by-hand
+smd <- function(x, a, w) {
+  difference <- weighted.mean(x[a == 1], w[a == 1]) - weighted.mean(x[a == 0], w[a == 0])
+  difference / sqrt((var(x[a == 1]) + var(x[a == 0])) / 2)
+}
+
+continuous <- c("age", "smokeintensity", "smokeyrs", "wt71")
+smd_hand <- map_dbl(continuous, \(v) smd(weighted[[v]], weighted$qsmk, weighted$w))
+```
+
+`weightit()` fits the treatment model and forms the weights; `cobalt` checks every covariate at once.
+
+```{r}
+#| label: smd-modern
+w_out <- weightit(ps_formula, data = nhefs_obs, method = "glm", estimand = "ATE")
+balance <- bal.tab(w_out, un = TRUE, stats = "mean.diffs", binary = "std")
+smd_modern <- balance$Balance[continuous, "Diff.Adj"]
+```
+
+```{r}
+#| label: fig-love
+#| fig-cap: "Absolute standardized mean differences before and after IP weighting."
+love.plot(w_out, stats = "mean.diffs", binary = "std", abs = TRUE, thresholds = c(m = 0.1))
+```
+
+```{r}
+#| label: smd-converge
+tibble(quantity = str_c("SMD, ", continuous), by_hand = smd_hand, modern = smd_modern) |>
+  converge()
+```
+
+### Accounting for estimated weights
+
+The robust variance above treats the weights as known, which makes the interval conservative.
+There are two remedies.
+The estimand and the point estimate stay the same; only the standard error changes.
+
+**M-estimation.**
+Each person has an influence on the estimate, and the robust variance is the sum of the squared influences.
+Estimating the propensity score adds a second term: the person's influence on the logistic coefficients, times the effect of those coefficients on the estimate.
+
+```{r}
+#| label: m-estimation-by-hand
+influence <- weighted |>
+  mutate(
+    sign = if_else(qsmk == 1, 1, -1),
+    resid = wt82_71 - weighted.mean(wt82_71, w),
+    known = sign * w * resid / sum(w),
+    # derivative of the weight with respect to the linear predictor
+    slope = -sign * (w - 1),
+    d_known = sign * slope * resid / sum(w),
+    .by = qsmk
+  )
+
+d_beta <- colSums(influence$d_known * x_ps)
+score <- x_ps * (nhefs_obs$qsmk - ps_hand$fitted)
+total <- influence$known + drop(score %*% ps_hand$vcov_model %*% d_beta)
+
+se_known <- sqrt(sum(influence$known^2))
+se_estimated <- sqrt(sum(total^2))
+```
+
+`lm_weightit()` does this by default.
+
+```{r}
+#| label: m-estimation-modern
+msm_weightit <- lm_weightit(wt82_71 ~ qsmk, data = nhefs_obs, weightit = w_out)
+weightit_modern <- avg_comparisons(msm_weightit, variables = "qsmk")
+weightit_modern
+```
+
+```{r}
+#| label: m-estimation-converge
+tibble(
+  quantity = c("Effect", "SE, weights treated as known", "SE, weights estimated"),
+  by_hand = c(contrast(ipw_hand)[["estimate"]], se_known, se_estimated),
+  modern = c(weightit_modern$estimate, ipw_modern$std.error, weightit_modern$std.error)
+) |>
+  converge()
+```
+
+**Bootstrap.**
+Re-estimating the weights in every bootstrap sample does the same job by brute force.
+
+```{r}
+#| label: ipw-bootstrap
+ipw_estimate <- function(data) {
+  ps <- fitted(glm(ps_formula, family = binomial(), data = data))
+  data |>
+    mutate(w = 1 / if_else(qsmk == 1, ps, 1 - ps)) |>
+    summarise(mean = weighted.mean(wt82_71, w), .by = qsmk) |>
+    summarise(diff = mean[qsmk == 1] - mean[qsmk == 0]) |>
+    pull(diff)
+}
+
+set.seed(12)
+boot_ipw <- map_dbl(1:500, \(i) ipw_estimate(slice_sample(nhefs_obs, prop = 1, replace = TRUE)))
+
+tibble(
+  interval = c("robust", "M-estimation", "bootstrap"),
+  se = c(sw_modern$std.error, weightit_modern$std.error, sd(boot_ipw)),
+  low = sw_modern$estimate - qnorm(0.975) * se,
+  high = sw_modern$estimate + qnorm(0.975) * se
+)
+```
+
+## Program 12.4: marginal structural model for a continuous treatment
+
+Treatment is now the change in cigarettes per day, `smkintensity82_71`, among people smoking at most 25 a day at baseline.
+The marginal structural model is $E[Y^a] = \beta_0 + \beta_1 a + \beta_2 a^2$.
+
+### By hand
+
+For a continuous treatment $f(A \mid L)$ is a density.
+It is assumed normal with constant variance.
+
+```{r}
+#| label: continuous-by-hand
+light <- nhefs_obs |>
+  filter(smokeintensity <= 25) |>
+  mutate(a = smkintensity82_71)
+
+normal_density <- function(x, mean, sd) exp(-(x - mean)^2 / (2 * sd^2)) / (sd * sqrt(2 * pi))
+
+x_den <- model.matrix(reformulate(l_terms), data = light)
+den <- wls_by_hand(x_den, light$a)
+
+light <- light |>
+  mutate(
+    mu = drop(x_den %*% den$beta),
+    sd_den = sqrt(sum((a - mu)^2) / (n() - ncol(x_den))),
+    f_num = normal_density(a, mean(a), sd(a)),
+    sw = f_num / normal_density(a, mu, sd_den)
+  )
+
+light |> summarise(n = n(), min = min(sw), mean = mean(sw), max = max(sw))
+
+x_msm <- with(light, cbind(1, a, a^2))
+msm_hand <- wls_by_hand(x_msm, light$wt82_71, light$sw)
+
+# E[Y^a] at a = 0 and a = 20
+at <- rbind(c(1, 0, 0), c(1, 20, 400))
+mean_hand <- drop(at %*% msm_hand$beta)
+se_hand <- sqrt(diag(at %*% msm_hand$vcov_robust %*% t(at)))
+```
+
+### Modern
+
+```{r}
+#| label: continuous-modern
+den_fit <- lm(reformulate(l_terms, response = "smkintensity82_71"), data = light)
+num_fit <- lm(smkintensity82_71 ~ 1, data = light)
+
+light_modern <- light |>
+  mutate(
+    sw = dnorm(smkintensity82_71, fitted(num_fit), sigma(num_fit)) /
+      dnorm(smkintensity82_71, fitted(den_fit), sigma(den_fit))
+  )
+
+msm_cont <- lm(
+  wt82_71 ~ smkintensity82_71 + I(smkintensity82_71^2),
+  data = light_modern, weights = sw
+)
+mean_modern <- predictions(
+  msm_cont,
+  newdata = datagrid(smkintensity82_71 = c(0, 20)), vcov = "HC0"
+)
+mean_modern
+```
+
+### Agreement
+
+```{r}
+#| label: continuous-converge
+z <- qnorm(0.975)
+tibble(
+  quantity = c(
+    "Minimum weight", "Maximum weight", "beta_0", "beta_1", "beta_2",
+    "E[Y^a], a = 0", "  lower 95%", "  upper 95%",
+    "E[Y^a], a = 20", "  lower 95%", "  upper 95%"
+  ),
+  by_hand = c(
+    range(light$sw), msm_hand$beta,
+    mean_hand[1] + c(0, -1, 1) * z * se_hand[1],
+    mean_hand[2] + c(0, -1, 1) * z * se_hand[2]
+  ),
+  modern = c(
+    range(light_modern$sw), coef(msm_cont),
+    with(mean_modern, c(
+      estimate[1], conf.low[1], conf.high[1],
+      estimate[2], conf.low[2], conf.high[2]
+    ))
+  ),
+  book = c(
+    "0.19", "5.10", "2.005", "-0.109", "0.003",
+    "2.0", "1.4", "2.6", "0.9", "-1.7", "3.5"
+  )
+) |>
+  converge()
+```
+
+## Program 12.5: marginal structural logistic model
+
+The outcome is death by 1992 and the estimand is the marginal causal odds ratio.
+
+### By hand
+
+Weighted risks give the odds ratio.
+The delta method moves the variance to the log odds scale: $\text{Var}(\text{logit}\,\hat p) = \text{Var}(\hat p) / [\hat p (1 - \hat p)]^2$.
+
+```{r}
+#| label: logistic-msm-by-hand
+risk_hand <- weighted |>
+  weighted_means(death, sw) |>
+  mutate(log_odds = log(mean / (1 - mean)), var_log_odds = var / (mean * (1 - mean))^2)
+risk_hand
+
+log_or <- risk_hand$log_odds[2] - risk_hand$log_odds[1]
+or_hand <- exp(log_or + c(0, -1, 1) * z * sqrt(sum(risk_hand$var_log_odds)))
+```
+
+### Modern
+
+`quasibinomial()` gives the same estimates as `binomial()` without the warning about non-integer weights.
+
+```{r}
+#| label: logistic-msm-modern
+msm_death <- glm(death ~ qsmk, family = quasibinomial(), data = weighted_modern, weights = sw)
+or_modern <- avg_comparisons(
+  msm_death,
+  variables = "qsmk", type = "link", vcov = "HC0", transform = exp
+)
+or_modern
+```
+
+### Agreement
+
+```{r}
+#| label: logistic-msm-converge
+tibble(
+  quantity = c("Causal odds ratio", "  lower 95%", "  upper 95%"),
+  by_hand = or_hand,
+  modern = c(or_modern$estimate, or_modern$conf.low, or_modern$conf.high),
+  book = c("1.0", "0.8", "1.4")
+) |>
+  converge()
+```
+
+## Program 12.6: effect modification by sex
+
+The model $E[Y^a \mid V] = \beta_0 + \beta_1 a + \beta_2 V a + \beta_3 V$ asks whether the effect differs between men ($V = 0$) and women ($V = 1$).
+The numerator of the weights is now $f(A \mid V)$.
+
+### By hand
+
+$\beta_2$ is a difference of differences between four weighted means.
+
+```{r}
+#| label: emm-by-hand
+weighted <- weighted |>
+  mutate(p_quit_v = mean(qsmk), .by = sex) |>
+  mutate(sw_v = if_else(qsmk == 1, p_quit_v / ps, (1 - p_quit_v) / (1 - ps)))
+
+emm_hand <- weighted |> weighted_means(wt82_71, sw_v, by = c("sex", "qsmk"))
+emm_hand
+
+effect_men <- emm_hand$mean[2] - emm_hand$mean[1]
+effect_women <- emm_hand$mean[4] - emm_hand$mean[3]
+beta_2 <- effect_women - effect_men + c(0, -1, 1) * z * sqrt(sum(emm_hand$var))
+```
+
+### Modern
+
+```{r}
+#| label: emm-modern
+num_v <- glm(qsmk ~ sex, family = binomial(), data = nhefs_obs)
+
+weighted_modern <- weighted_modern |>
+  mutate(sw_v = w * if_else(qsmk == 1, fitted(num_v), 1 - fitted(num_v)))
+
+msm_emm <- lm(wt82_71 ~ qsmk * sex, data = weighted_modern, weights = sw_v)
+by_sex <- avg_comparisons(msm_emm, variables = "qsmk", by = "sex", vcov = "HC0")
+by_sex
+
+modification <- avg_comparisons(
+  msm_emm,
+  variables = "qsmk", by = "sex", vcov = "HC0", hypothesis = difference ~ sequential
+)
+```
+
+### Agreement
+
+```{r}
+#| label: emm-converge
+tibble(
+  quantity = c("Effect in men", "Effect in women", "beta_2", "  lower 95%", "  upper 95%"),
+  by_hand = c(effect_men, effect_women, beta_2),
+  modern = c(
+    by_sex$estimate,
+    modification$estimate, modification$conf.low, modification$conf.high
+  ),
+  book = c(NA, NA, NA, "-2.2", "1.9")
+) |>
+  converge()
+```
+
+## Program 12.7: adjusting for censoring
+
+The estimand becomes $E[Y^{a=1, c=0}] - E[Y^{a=0, c=0}]$ in all 1629 people, including the 63 whose 1982 weight is missing.
+The weight is a product, $SW^{A,C} = SW^A \times SW^C$ with $SW^C = \Pr[C = 0 \mid A] / \Pr[C = 0 \mid A, L]$.
+
+```{r}
+#| label: censoring-descriptives
+nhefs |> summarise(n = n(), censored = mean(cens), .by = qsmk)
+nhefs |> summarise(baseline_weight = mean(wt71), .by = cens)
+```
+
+### By hand
+
+```{r}
+#| label: censoring-by-hand
+cens_formula <- reformulate(c("qsmk", l_terms), response = "uncens")
+
+ps_all <- logit_by_hand(model.matrix(ps_formula, nhefs), nhefs$qsmk)$fitted
+p_uncens <- logit_by_hand(model.matrix(cens_formula, nhefs), nhefs$uncens)$fitted
+
+censor_weighted <- nhefs |>
+  mutate(
+    ps = ps_all,
+    sw_a = if_else(qsmk == 1, mean(qsmk) / ps, (1 - mean(qsmk)) / (1 - ps))
+  ) |>
+  mutate(sw_c = mean(uncens) / p_uncens[cur_group_rows()], .by = qsmk) |>
+  mutate(sw = sw_a * sw_c) |>
+  filter(uncens == 1)
+
+censor_weighted |> summarise(min = min(sw), mean = mean(sw), max = max(sw))
+cens_hand <- censor_weighted |>
+  weighted_means(wt82_71, sw) |>
+  contrast()
+```
+
+### Modern
+
+```{r}
+#| label: censoring-modern
+fit_a <- glm(ps_formula, family = binomial(), data = nhefs)
+fit_c <- glm(cens_formula, family = binomial(), data = nhefs)
+fit_c_num <- glm(uncens ~ qsmk, family = binomial(), data = nhefs)
+
+censor_modern <- nhefs |>
+  mutate(
+    sw_a = if_else(qsmk == 1, mean(qsmk) / fitted(fit_a), (1 - mean(qsmk)) / (1 - fitted(fit_a))),
+    sw_c = fitted(fit_c_num) / fitted(fit_c),
+    sw = sw_a * sw_c
+  ) |>
+  filter(uncens == 1)
+
+msm_cens <- lm(wt82_71 ~ qsmk, data = censor_modern, weights = sw)
+cens_modern <- avg_comparisons(msm_cens, variables = "qsmk", vcov = "HC0")
+cens_modern
+```
+
+### Agreement
+
+```{r}
+#| label: censoring-converge
+tibble(
+  quantity = c("Minimum weight", "Maximum weight", "Effect", "  lower 95%", "  upper 95%"),
+  by_hand = c(range(censor_weighted$sw), cens_hand),
+  modern = c(
+    range(censor_modern$sw),
+    cens_modern$estimate, cens_modern$conf.low, cens_modern$conf.high
+  ),
+  book = c("0.35", "4.09", "3.5", "2.5", "4.5")
+) |>
+  converge()
+```

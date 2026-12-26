@@ -1,0 +1,262 @@
+# 14. G-estimation of structural nested models
+
+```{r}
+#| label: setup
+source(here::here("R", "setup.R"))
+library(ivreg)
+
+nhefs <- read_nhefs()
+```
+
+The structural nested mean model is $E[Y^a - Y^{a=0} \mid A = a, L] = \beta_1 a$.
+It describes the effect within levels of $L$ and says nothing about how $L$ relates to $Y$.
+Under this one-parameter model the effect is the same in every stratum, so $\beta_1$ is also the average causal effect.
+
+## Program 14.1: ranks and censoring weights
+
+### By hand
+
+```{r}
+#| label: censoring-by-hand
+nhefs |>
+  filter(uncens == 1) |>
+  summarise(largest_gain = max(wt82_71), largest_loss = min(wt82_71))
+
+cens_formula <- reformulate(c("qsmk", l_terms), response = "uncens")
+p_uncens <- logit_by_hand(model.matrix(cens_formula, nhefs), nhefs$uncens)$fitted
+
+# only the uncensored contribute from here on
+g_data <- nhefs |>
+  mutate(w_c = 1 / p_uncens) |>
+  filter(uncens == 1)
+```
+
+### Modern
+
+```{r}
+#| label: censoring-modern
+fit_c <- glm(cens_formula, family = binomial(), data = nhefs)
+g_modern <- nhefs |>
+  mutate(w_c = 1 / fitted(fit_c)) |>
+  filter(uncens == 1)
+```
+
+### Agreement
+
+```{r}
+#| label: censoring-converge
+tibble(
+  quantity = c("Largest weight gain", "Largest weight loss", "Mean weight", "Maximum weight"),
+  by_hand = c(range(g_data$wt82_71)[2:1], mean(g_data$w_c), max(g_data$w_c)),
+  modern = c(range(g_modern$wt82_71)[2:1], mean(g_modern$w_c), max(g_modern$w_c)),
+  book = c("48.5", "-41.3", NA, NA)
+) |>
+  converge()
+```
+
+## Program 14.2: one-parameter model
+
+For a candidate $\psi^\dagger$, define $H(\psi^\dagger) = Y - \psi^\dagger A$.
+At the true value $H$ equals $Y^{a=0}$, which by exchangeability does not predict $A$ given $L$.
+G-estimation searches for the $\psi^\dagger$ that makes the coefficient $\alpha_1$ of $H$ zero in
+
+$$\text{logit} \Pr[A = 1 \mid H(\psi^\dagger), L] = \alpha_0 + \alpha_1 H(\psi^\dagger) + \alpha_2 L.$$
+
+### By hand
+
+First the grid from the book, 31 values from 2 to 5.
+
+```{r}
+#| label: grid-by-hand
+ps_formula <- reformulate(l_terms, response = "qsmk")
+x_l <- model.matrix(ps_formula, data = g_data)
+
+alpha_1 <- function(psi) {
+  h <- g_data$wt82_71 - psi * g_data$qsmk
+  fit <- logit_by_hand(cbind(x_l, h = h), g_data$qsmk, g_data$w_c)
+  tibble(psi = psi, alpha = fit$beta[["h"]], z = alpha / sqrt(fit$vcov_robust["h", "h"]))
+}
+
+grid <- map(seq(2, 5, by = 0.1), alpha_1) |>
+  list_rbind() |>
+  mutate(p_value = 2 * pnorm(-abs(z)))
+
+grid |> slice_min(abs(alpha), n = 2)
+grid |>
+  filter(p_value > 0.05) |>
+  summarise(low = min(psi), high = max(psi))
+```
+
+```{r}
+#| label: fig-grid
+#| fig-cap: "P-value for alpha_1 = 0 at each candidate value. The estimate is the peak; the 95% interval is where the curve is above 0.05."
+ggplot(grid, aes(psi, p_value)) +
+  geom_hline(yintercept = 0.05, linetype = "dashed", colour = "grey50") +
+  geom_line(colour = arm_colours[["0"]]) +
+  geom_point(colour = arm_colours[["0"]]) +
+  labs(x = expression(psi), y = "P-value")
+```
+
+The search is not needed for a linear model.
+Setting the weighted covariance of $H(\psi)$ and $A - \Pr[A = 1 \mid L]$ to zero and solving for $\psi$ gives a ratio of sums.
+
+```{r}
+#| label: closed-form-by-hand
+g_data <- g_data |>
+  mutate(a_resid = qsmk - logit_by_hand(x_l, qsmk, w_c)$fitted)
+
+psi_hand <- g_data |>
+  summarise(psi = sum(w_c * a_resid * wt82_71) / sum(w_c * a_resid * qsmk)) |>
+  pull(psi)
+psi_hand
+```
+
+The interval limits are where the test statistic crosses 1.96, found by bisection.
+
+```{r}
+#| label: ci-by-hand
+bisect <- function(f, low, high) {
+  while (high - low > 1e-9) {
+    mid <- (low + high) / 2
+    if (sign(f(mid)) == sign(f(low))) low <- mid else high <- mid
+  }
+  (low + high) / 2
+}
+
+ci_hand <- c(
+  bisect(\(psi) alpha_1(psi)$z - qnorm(0.975), 2, psi_hand),
+  bisect(\(psi) alpha_1(psi)$z + qnorm(0.975), psi_hand, 5)
+)
+```
+
+### Modern
+
+`glm()` with a sandwich variance for the test, `uniroot()` for the search.
+
+```{r}
+#| label: uniroot-modern
+z_stat <- function(psi) {
+  data <- mutate(g_modern, h = wt82_71 - psi * qsmk)
+  fit <- glm(
+    update(ps_formula, ~ . + h),
+    family = quasibinomial(), data = data, weights = w_c,
+    control = glm.control(epsilon = 1e-12)
+  )
+  coef(fit)[["h"]] / sqrt(sandwich::sandwich(fit)["h", "h"])
+}
+
+solve_for <- function(target) {
+  uniroot(\(psi) z_stat(psi) - target, interval = c(2, 5), tol = 1e-9)$root
+}
+
+psi_modern <- solve_for(0)
+ci_modern <- c(solve_for(qnorm(0.975)), solve_for(-qnorm(0.975)))
+c(psi_modern, ci_modern)
+```
+
+### Agreement
+
+```{r}
+#| label: psi-converge
+tibble(
+  quantity = c("psi", "  lower 95%", "  upper 95%"),
+  by_hand = c(psi_hand, ci_hand),
+  modern = c(psi_modern, ci_modern),
+  book = c("3.446", "2.5", "4.5")
+) |>
+  converge(tol = 1e-5)
+```
+
+The book reads its limits off the grid and calls them approximate; the exact upper limit is 4.41.
+
+## Program 14.3: two-parameter model
+
+Now the effect may vary with baseline smoking intensity $V$: $E[Y^a - Y^{a=0} \mid A = a, L] = \beta_1 a + \beta_2 a V$.
+
+### By hand
+
+Two estimating equations in two unknowns (Technical Point 14.2).
+
+```{r}
+#| label: two-parameter-by-hand
+sums <- g_data |>
+  mutate(v = smokeintensity, r = w_c * a_resid) |>
+  summarise(
+    a = sum(r * qsmk),
+    av = sum(r * qsmk * v),
+    avv = sum(r * qsmk * v^2),
+    y = sum(r * wt82_71),
+    yv = sum(r * wt82_71 * v)
+  )
+
+# solve [a av; av avv] (beta_1, beta_2)' = (y, yv)'
+det <- with(sums, a * avv - av^2)
+beta_hand <- with(sums, c(y * avv - yv * av, a * yv - av * y) / det)
+beta_hand
+```
+
+### Modern
+
+The same equations define an instrumental variables regression with no intercept.
+The instruments are the treatment residual $A - \Pr[A = 1 \mid L]$ and its product with $V$.
+
+```{r}
+#| label: two-parameter-modern
+#| warning: false
+fit_a <- glm(ps_formula, family = quasibinomial(), data = g_modern, weights = w_c)
+g_modern <- g_modern |> mutate(a_resid = qsmk - fitted(fit_a))
+
+snmm <- ivreg(
+  wt82_71 ~ 0 + qsmk + qsmk:smokeintensity | 0 + a_resid + a_resid:smokeintensity,
+  data = g_modern, weights = w_c
+)
+coef(snmm)
+```
+
+### Agreement
+
+```{r}
+#| label: two-parameter-converge
+tibble(
+  quantity = c("beta_1", "beta_2"),
+  by_hand = beta_hand,
+  modern = coef(snmm),
+  book = c("2.86", "0.03")
+) |>
+  converge()
+```
+
+### Average causal effect and bootstrap intervals
+
+Averaging $\beta_1 + \beta_2 V$ over the study population turns the conditional effects into the marginal effect estimated in Chapters 12 and 13.
+The bootstrap repeats every step, including both nuisance models.
+
+```{r}
+#| label: two-parameter-bootstrap
+g_estimate <- function(data) {
+  p_c <- fitted(glm(cens_formula, family = binomial(), data = data))
+  obs <- data |>
+    mutate(w_c = 1 / p_c) |>
+    filter(uncens == 1)
+  p_a <- fitted(glm(ps_formula, family = quasibinomial(), data = obs, weights = w_c))
+  r <- obs$w_c * (obs$qsmk - p_a)
+  d <- cbind(1, obs$smokeintensity)
+  beta <- solve(crossprod(d, r * obs$qsmk * d), crossprod(d, r * obs$wt82_71))
+  tibble(
+    beta_1 = beta[1], beta_2 = beta[2],
+    average_effect = beta[1] + beta[2] * mean(data$smokeintensity)
+  )
+}
+
+set.seed(14)
+boot_g <- map(1:500, \(i) g_estimate(slice_sample(nhefs, prop = 1, replace = TRUE))) |>
+  list_rbind()
+
+g_estimate(nhefs) |>
+  pivot_longer(everything(), names_to = "quantity", values_to = "estimate") |>
+  mutate(
+    se = map_dbl(boot_g, sd),
+    low = estimate - qnorm(0.975) * se,
+    high = estimate + qnorm(0.975) * se
+  )
+```

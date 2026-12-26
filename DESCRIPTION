@@ -1,36 +1,23 @@
-Package: cibookex-r
-Title: cibookex-r is not really an R package. This file lists the dependencies available from CRAN and GitHub for building the book.
-Version: 0.1
-Authors@R: person("Tom", "Palmer", email = "tom.palmer@bristol.ac.uk",
-                  role = c("aut", "cre"))
-Depends: R (>= 3.5.0)
-URL: https://github.com/remlapmot/cibookex-r
+Package: whatifr
+Title: R Code for Part II of Causal Inference: What If
+Version: 1.0.0
+Description: Not a package. Lists the dependencies of the Quarto book.
+URL: https://github.com/tommytiv/cibookex-r
+Depends:
+    R (>= 4.2.0)
 Imports:
-  bookdown (>= 0.23),
-  boot,
-  commonmark,
-  devtools (>= 2.0.0),
-  dplyr,
-  formatR,
-  geepack,
-  ggplot2,
-  here,
-  Hmisc,
-  knitr,
-  markdown,
-  multcomp,
-  psych,
-  readxl,
-  rmarkdown,
-  sem,
-  sessioninfo,
-  splitstackshape,
-  Statamarkdown,
-  survival,
-  survminer,
-  tidyverse,
-  tinytex
-SystemRequirements: 
-  pandoc (>= 2.3.1) - https://pandoc.org/
-Remotes:
-  Hemken/Statamarkdown
+    broom,
+    cobalt,
+    geepack,
+    gt,
+    here,
+    ivreg,
+    knitr,
+    marginaleffects (>= 1.0.0),
+    rmarkdown,
+    sandwich,
+    survey,
+    survival,
+    tidyverse,
+    WeightIt
+SystemRequirements: quarto (>= 1.4)

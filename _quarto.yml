@@ -1,0 +1,43 @@
+project:
+  type: book
+  output-dir: docs
+  execute-dir: project
+  resources:
+    - .nojekyll
+
+book:
+  title: "Causal Inference: What If"
+  subtitle: "R code for Part II, by hand and with modern tools"
+  chapters:
+    - index.qmd
+    - 11-why-model.qmd
+    - 12-ip-weighting-msm.qmd
+    - 13-standardization-g-formula.qmd
+    - 14-g-estimation.qmd
+    - 15-outcome-regression-propensity-scores.qmd
+    - 16-instrumental-variables.qmd
+    - 17-causal-survival.qmd
+  appendices:
+    - session-info.qmd
+
+bibliography: bibliography.bib
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    number-sections: false
+    code-copy: true
+    code-link: false
+    fig-width: 7
+    fig-height: 4.2
+    df-print: kable
+
+execute:
+  freeze: auto
+
+knitr:
+  opts_chunk:
+    collapse: true
+    comment: "#>"
+    message: false

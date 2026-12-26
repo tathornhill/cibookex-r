@@ -1,0 +1,239 @@
+# 11. Why model?
+
+```{r}
+#| label: setup
+source(here::here("R", "setup.R"))
+```
+
+This chapter is about estimating $E[Y \mid A = a]$, not a causal effect.
+
+## Program 11.1: sample averages by treatment level
+
+```{r}
+#| label: data-11-1
+fig_11_1 <- tibble(
+  a = rep(c(1, 0), each = 8),
+  y = c(
+    200, 150, 220, 110, 50, 180, 90, 170,
+    170, 30, 70, 110, 80, 50, 10, 20
+  )
+)
+
+fig_11_2 <- tibble(
+  a = rep(1:4, each = 4),
+  y = c(
+    110, 80, 50, 40, 170, 30, 70, 50,
+    110, 50, 180, 130, 200, 150, 220, 210
+  )
+)
+```
+
+### By hand
+
+The mean and its 95% confidence interval, with a separate variance in each group.
+
+```{r}
+#| label: means-by-hand
+group_means <- function(data) {
+  data |>
+    summarise(
+      n = n(),
+      mean = sum(y) / n,
+      se = sqrt(sum((y - mean)^2) / (n - 1) / n),
+      .by = a
+    ) |>
+    mutate(
+      conf.low = mean - qt(0.975, n - 1) * se,
+      conf.high = mean + qt(0.975, n - 1) * se
+    ) |>
+    arrange(a)
+}
+
+group_means(fig_11_1)
+group_means(fig_11_2)
+```
+
+```{r}
+#| label: fig-means
+#| fig-cap: "Data from Figures 11.1 and 11.2 with group means and 95% intervals. Four groups of 4 give wider intervals than two groups of 8."
+bind_rows("Figure 11.1" = fig_11_1, "Figure 11.2" = fig_11_2, .id = "figure") |>
+  ggplot(aes(factor(a), y)) +
+  geom_point(colour = "grey60") +
+  geom_pointrange(
+    aes(y = mean, ymin = conf.low, ymax = conf.high),
+    data = bind_rows(
+      "Figure 11.1" = group_means(fig_11_1),
+      "Figure 11.2" = group_means(fig_11_2),
+      .id = "figure"
+    ),
+    colour = arm_colours[["1"]], position = position_nudge(x = 0.15)
+  ) +
+  facet_wrap(vars(figure), scales = "free_x") +
+  labs(x = "A", y = "Y")
+```
+
+### Modern
+
+A saturated linear model imposes no restriction, so its predictions are the group means.
+
+```{r}
+#| label: means-modern
+fit_2 <- lm(y ~ factor(a), data = fig_11_1)
+fit_4 <- lm(y ~ factor(a), data = fig_11_2)
+
+means_2 <- predictions(fit_2, by = "a") |>
+  as_tibble() |>
+  arrange(a)
+means_4 <- predictions(fit_4, by = "a") |>
+  as_tibble() |>
+  arrange(a)
+```
+
+### Agreement
+
+```{r}
+#| label: means-converge
+tibble(
+  quantity = c(str_c("Fig 11.1, A = ", 0:1), str_c("Fig 11.2, A = ", 1:4)),
+  by_hand = c(group_means(fig_11_1)$mean, group_means(fig_11_2)$mean),
+  modern = c(means_2$estimate, means_4$estimate),
+  book = c("67.50", "146.25", "70.0", "80.0", "117.5", "195.0")
+) |>
+  converge()
+```
+
+## Program 11.2: a two-parameter linear model
+
+In Figure 11.3 nobody has $A = 90$, so there is no sample average to take.
+The model $E[Y \mid A] = \theta_0 + \theta_1 A$ borrows information from everyone else.
+
+```{r}
+#| label: data-11-3
+fig_11_3 <- tibble(
+  a = c(3, 11, 17, 23, 29, 37, 41, 53, 67, 79, 83, 97, 60, 71, 15, 45),
+  y = c(21, 54, 33, 101, 85, 65, 157, 120, 111, 200, 140, 220, 230, 217, 11, 190)
+)
+```
+
+### By hand
+
+With one covariate, least squares is a ratio of sums.
+
+```{r}
+#| label: ols-by-hand
+ols <- fig_11_3 |>
+  summarise(
+    n = n(),
+    a_bar = mean(a),
+    s_aa = sum((a - a_bar)^2),
+    theta_1 = sum((a - a_bar) * (y - mean(y))) / s_aa,
+    theta_0 = mean(y) - theta_1 * a_bar,
+    sigma2 = sum((y - theta_0 - theta_1 * a)^2) / (n - 2),
+    mean_90 = theta_0 + theta_1 * 90,
+    se_90 = sqrt(sigma2 * (1 / n + (90 - a_bar)^2 / s_aa))
+  )
+ols |> select(theta_0, theta_1, mean_90, se_90)
+```
+
+### Modern
+
+```{r}
+#| label: ols-modern
+fit_line <- lm(y ~ a, data = fig_11_3)
+line_90 <- predictions(fit_line, newdata = datagrid(a = 90), df = 14)
+line_90
+```
+
+### Agreement
+
+```{r}
+#| label: ols-converge
+tibble(
+  quantity = c("theta_0", "theta_1", "E[Y | A = 90]", "  lower 95%", "  upper 95%"),
+  by_hand = c(
+    ols$theta_0, ols$theta_1,
+    ols$mean_90 + c(0, -1, 1) * qt(0.975, 14) * ols$se_90
+  ),
+  modern = c(coef(fit_line), line_90$estimate, line_90$conf.low, line_90$conf.high),
+  book = c("24.55", "2.14", "216.9", "172.1", "261.6")
+) |>
+  converge()
+```
+
+## Program 11.3: a three-parameter linear model
+
+### By hand
+
+Adding $A^2$ makes the arithmetic a 3 by 3 system, solved by `wls_by_hand()`.
+
+```{r}
+#| label: quad-by-hand
+x <- with(fig_11_3, cbind(1, a, a^2))
+quad <- wls_by_hand(x, fig_11_3$y)
+
+at_90 <- c(1, 90, 90^2)
+quad_90 <- sum(at_90 * quad$beta)
+quad_90_se <- sqrt(drop(t(at_90) %*% quad$vcov_model %*% at_90))
+```
+
+### Modern
+
+```{r}
+#| label: quad-modern
+fit_quad <- lm(y ~ a + I(a^2), data = fig_11_3)
+quad_90_modern <- predictions(fit_quad, newdata = datagrid(a = 90), df = 13)
+quad_90_modern
+```
+
+### Agreement
+
+```{r}
+#| label: quad-converge
+tibble(
+  quantity = c(
+    "theta_0", "theta_1", "theta_2",
+    "E[Y | A = 90]", "  lower 95%", "  upper 95%"
+  ),
+  by_hand = c(quad$beta, quad_90 + c(0, -1, 1) * qt(0.975, 13) * quad_90_se),
+  modern = c(
+    coef(fit_quad), quad_90_modern$estimate,
+    quad_90_modern$conf.low, quad_90_modern$conf.high
+  ),
+  book = c("-7.41", "4.11", "-0.02", "197.1", "142.8", "251.5")
+) |>
+  converge()
+```
+
+## Smoothing (Section 11.4)
+
+More parameters mean less smoothing.
+With 16 parameters for 16 people the curve interpolates the data.
+The vertical segments are the residuals that least squares minimises.
+
+```{r}
+#| label: fig-smoothing
+#| fig-cap: "Polynomial fits of degree 1, 2 and 15 to the data in Figure 11.3."
+#| fig-height: 3.6
+#| warning: false
+fits <- c(1, 2, 15) |>
+  set_names(\(d) str_c("degree ", d)) |>
+  map(\(d) lm(y ~ poly(a, d), data = fig_11_3))
+
+curves <- fits |>
+  map(\(fit) tibble(a = seq(3, 97, by = 0.25)) |> mutate(y = predict(fit, pick(a)))) |>
+  list_rbind(names_to = "model") |>
+  mutate(model = fct_inorder(model))
+
+residuals <- fits |>
+  map(\(fit) mutate(fig_11_3, fitted = fitted(fit))) |>
+  list_rbind(names_to = "model") |>
+  mutate(model = fct_inorder(model))
+
+ggplot(curves, aes(a, y)) +
+  geom_segment(aes(xend = a, yend = fitted), data = residuals, colour = "grey70") +
+  geom_line(colour = arm_colours[["1"]]) +
+  geom_point(data = fig_11_3, colour = arm_colours[["0"]]) +
+  facet_wrap(vars(model)) +
+  coord_cartesian(ylim = c(-50, 300)) +
+  labs(x = "A", y = "Y")
+```

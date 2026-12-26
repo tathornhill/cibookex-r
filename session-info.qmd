@@ -1,0 +1,12 @@
+# Session information
+
+```{r}
+source(here::here("R", "setup.R"))
+library(cobalt)
+library(ivreg)
+library(sandwich)
+library(survey)
+library(survival)
+library(WeightIt)
+sessionInfo()
+```

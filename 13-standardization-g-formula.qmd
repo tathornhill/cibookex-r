@@ -1,0 +1,230 @@
+# 13. Standardization and the parametric g-formula
+
+```{r}
+#| label: setup
+source(here::here("R", "setup.R"))
+
+nhefs <- read_nhefs()
+nhefs_obs <- filter(nhefs, cens == 0)
+```
+
+The estimand is $E[Y^{a=1, c=0}] - E[Y^{a=0, c=0}]$ in all 1629 people, the same as in Program 12.7.
+Each counterfactual mean is a standardized mean, $\sum_l E[Y \mid A = a, C = 0, L = l] \Pr[L = l]$.
+
+## Program 13.1: the outcome model
+
+The model includes a product term, so the effect of quitting may vary with smoking intensity.
+
+### By hand
+
+```{r}
+#| label: outcome-by-hand
+y_formula <- reformulate(c("qsmk", l_terms, "qsmk:smokeintensity"), response = "wt82_71")
+
+x_obs <- model.matrix(y_formula, data = nhefs_obs)
+beta <- wls_by_hand(x_obs, nhefs_obs$wt82_71)$beta
+```
+
+### Modern
+
+```{r}
+#| label: outcome-modern
+y_fit <- lm(y_formula, data = nhefs_obs)
+broom::glance(y_fit) |> select(r.squared, sigma, df, nobs)
+```
+
+### Agreement
+
+Individual 24770 is the example in the text.
+
+```{r}
+#| label: outcome-converge
+row_24770 <- filter(nhefs_obs, seqn == 24770)
+
+tibble(
+  quantity = c("Prediction for individual 24770", "Mean prediction", "Mean observed"),
+  by_hand = c(
+    model.matrix(y_formula, row_24770) %*% beta,
+    mean(x_obs %*% beta), sum(nhefs_obs$wt82_71) / nrow(nhefs_obs)
+  ),
+  modern = c(predict(y_fit, row_24770), mean(fitted(y_fit)), mean(nhefs_obs$wt82_71)),
+  book = c("0.34", "2.6", "2.6")
+) |>
+  converge()
+```
+
+## Program 13.2: standardization in Table 2.2
+
+Twenty people, one binary confounder, no models needed.
+
+```{r}
+#| label: table-2-2
+table_2_2 <- tibble(
+  l = rep(c(0, 1), times = c(8, 12)),
+  a = rep(c(0, 1, 0, 1), times = c(4, 4, 3, 9)),
+  y = c(0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0)
+)
+```
+
+### By hand
+
+Stratum-specific risks, averaged over the distribution of $L$.
+
+```{r}
+#| label: standardize-by-hand
+p_l <- table_2_2 |>
+  count(l) |>
+  mutate(p_l = n / sum(n)) |>
+  select(-n)
+
+cells <- table_2_2 |>
+  summarise(risk = mean(y), .by = c(a, l)) |>
+  left_join(p_l, by = "l")
+cells
+
+std_hand <- cells |>
+  summarise(risk = sum(risk * p_l), .by = a) |>
+  arrange(a)
+std_hand
+```
+
+### Modern
+
+`avg_predictions(variables = "a")` does what the book describes: copy the data once per treatment level, set $A$, predict, average.
+
+```{r}
+#| label: standardize-modern
+sat_fit <- lm(y ~ a * l, data = table_2_2)
+std_modern <- avg_predictions(sat_fit, variables = "a")
+std_modern
+```
+
+### Agreement
+
+```{r}
+#| label: standardize-converge
+tibble(
+  quantity = c("Standardized risk, a = 0", "Standardized risk, a = 1"),
+  by_hand = std_hand$risk,
+  modern = std_modern$estimate,
+  book = "0.5"
+) |>
+  converge()
+```
+
+## Program 13.3: standardization in NHEFS
+
+### By hand
+
+The three-block dataset from the text: observed, everyone untreated, everyone treated.
+Only the first block has outcomes, so only it informs the model.
+The means of the other two blocks are taken over all 1629 people.
+
+```{r}
+#| label: blocks-by-hand
+blocks <- bind_rows(
+  observed = nhefs,
+  untreated = mutate(nhefs, qsmk = 0, wt82_71 = NA),
+  treated = mutate(nhefs, qsmk = 1, wt82_71 = NA),
+  .id = "block"
+)
+
+x_blocks <- model.matrix(delete.response(terms(y_formula)), data = blocks)
+fit_rows <- !is.na(blocks$wt82_71)
+beta <- wls_by_hand(x_blocks[fit_rows, ], blocks$wt82_71[fit_rows])$beta
+
+g_hand <- blocks |>
+  mutate(y_hat = drop(x_blocks %*% beta)) |>
+  summarise(mean = mean(y_hat), .by = block)
+g_hand
+```
+
+### Modern
+
+`newdata = nhefs` matters.
+Without it `marginaleffects` averages over the 1566 people used in the fit, which standardizes to the uncensored rather than to the whole study population.
+
+```{r}
+#| label: g-modern
+g_means <- avg_predictions(y_fit, variables = "qsmk", newdata = nhefs)
+g_means
+g_effect <- avg_comparisons(y_fit, variables = "qsmk", newdata = nhefs)
+g_effect
+```
+
+### Agreement
+
+```{r}
+#| label: g-converge
+g_mean <- deframe(g_hand)
+
+tibble(
+  quantity = c("E[Y^{a=0, c=0}]", "E[Y^{a=1, c=0}]", "Effect"),
+  by_hand = c(
+    g_mean[["untreated"]], g_mean[["treated"]],
+    g_mean[["treated"]] - g_mean[["untreated"]]
+  ),
+  modern = c(g_means$estimate, g_effect$estimate),
+  book = c("1.66", "5.18", "3.5")
+) |>
+  converge()
+```
+
+## Program 13.4: confidence interval
+
+### By hand
+
+Resample people, refit, standardize, repeat.
+
+```{r}
+#| label: g-bootstrap
+g_formula <- function(data) {
+  obs <- filter(data, cens == 0)
+  beta <- wls_by_hand(model.matrix(y_formula, obs), obs$wt82_71)$beta
+  rhs <- delete.response(terms(y_formula))
+  y1 <- mean(model.matrix(rhs, mutate(data, qsmk = 1)) %*% beta)
+  y0 <- mean(model.matrix(rhs, mutate(data, qsmk = 0)) %*% beta)
+  tibble(untreated = y0, treated = y1, effect = y1 - y0)
+}
+
+set.seed(13)
+boot_g <- map(1:1000, \(i) g_formula(slice_sample(nhefs, prop = 1, replace = TRUE))) |>
+  list_rbind()
+
+boot_g |> summarise(across(everything(), sd))
+```
+
+### Modern
+
+The delta method avoids resampling.
+`vcov = "HC3"` drops the constant-variance assumption.
+
+```{r}
+#| label: g-delta
+g_robust <- avg_comparisons(y_fit, variables = "qsmk", newdata = nhefs, vcov = "HC3")
+```
+
+### Comparison
+
+These are different variance estimators, so they agree approximately, not exactly.
+
+```{r}
+#| label: g-intervals
+tibble(
+  method = c("Bootstrap", "Delta method, constant variance", "Delta method, HC3", "Book (bootstrap)"),
+  estimate = c(g_formula(nhefs)$effect, g_effect$estimate, g_robust$estimate, 3.5),
+  se = c(sd(boot_g$effect), g_effect$std.error, g_robust$std.error, NA),
+  low = c(estimate[1:3] - qnorm(0.975) * se[1:3], 2.6),
+  high = c(estimate[1:3] + qnorm(0.975) * se[1:3], 4.5)
+) |>
+  gt::gt() |>
+  gt::fmt_number(-method, decimals = 2) |>
+  gt::sub_missing()
+```
+
+::: {.callout-note}
+## Changed from the original R code
+The original Program 13.4 left the `qsmk` by `smokeintensity` product term out of the bootstrapped model, so its interval belonged to a different outcome model than the estimate in Program 13.3, and used 5 replicates.
+Here both programs use the same model.
+The estimand is unchanged.
+:::

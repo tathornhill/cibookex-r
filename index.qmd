@@ -1,0 +1,53 @@
+# Preface {.unnumbered}
+
+R code for the programs in Part II of @ci-book, chapters 11 to 17.
+Every program is worked twice:
+
+- **By hand**: group means, sums, ratios and, where a model has many covariates, a few lines of matrix algebra.
+- **Modern**: the functions you would use in practice (`lm()`/`glm()` with `marginaleffects`, `WeightIt`, `survey`, `ivreg`, `survival`).
+
+Each program ends with a table that puts the two side by side, next to the number printed in the book (August 2026 edition).
+The table is also a test: `converge()` stops the render if the two routes disagree.
+"Matches book" compares at the number of decimals the book prints.
+
+## Notation
+
+| Symbol | Meaning | NHEFS variable |
+|---|---|---|
+| $A$ | quit smoking between 1971 and 1982 | `qsmk` |
+| $Y$ | weight change in kg, 1971 to 1982 | `wt82_71` |
+| $C$ | 1982 weight missing | `cens` |
+| $D$ | death by 1992 | `death` |
+| $L$ | nine baseline confounders | `l_terms` below |
+
+## Data
+
+The analyses use `data/nhefs.csv`, distributed on the [book's website](https://miguelhernan.org/whatifbook).
+
+```{r}
+#| file: R/nhefs.R
+#| eval: false
+```
+
+## Regression by hand
+
+Two functions cover every by-hand regression.
+Each returns coefficients with model-based and robust (sandwich, HC0) variances.
+
+```{r}
+#| file: R/by_hand.R
+#| eval: false
+```
+
+## Rendering
+
+```bash
+quarto render
+```
+
+Results are frozen in `_freeze/`, so a chapter only re-runs when its own `.qmd` changes.
+After editing a file in `R/`, delete `_freeze/` to force a full re-run.
+
+## Credits
+
+This started as a fork of [cibookex-r](https://github.com/remlapmot/cibookex-r) by Tom Palmer, built on R code by Joy Shi and Sean McGrath.

@@ -2,7 +2,5 @@
 * text=auto
 
 # settings for Languages stats
-*.[Rr]md linguist-detectable
-*.do linguist-detectable linguist-language=Stata
-*.dta linguist-vendored
-*.mmat linguist-vendored
+*.qmd linguist-detectable
+docs/** linguist-generated

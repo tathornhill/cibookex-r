@@ -1,0 +1,295 @@
+# 16. Instrumental variable estimation
+
+```{r}
+#| label: setup
+source(here::here("R", "setup.R"))
+library(ivreg)
+
+nhefs_iv <- read_nhefs() |>
+  filter(cens == 0, !is.na(price82)) |>
+  mutate(high_price = as.integer(price82 >= 1.5))
+z_crit <- qnorm(0.975)
+```
+
+The proposed instrument $Z$ is living in a state where cigarettes cost at least \$1.50 in 1982.
+People with a missing outcome or missing price are excluded, as in the book.
+
+The usual IV estimand is
+
+$$\frac{E[Y \mid Z = 1] - E[Y \mid Z = 0]}{E[A \mid Z = 1] - E[A \mid Z = 0]}.$$
+
+What it identifies depends on the fourth condition.
+Under homogeneity it is the average causal effect in the population; under monotonicity it is the effect in the compliers.
+
+## Program 16.1: ratio of differences in means
+
+### By hand
+
+```{r}
+#| label: wald-by-hand
+by_z <- nhefs_iv |>
+  summarise(n = n(), mean_a = mean(qsmk), mean_y = mean(wt82_71), .by = high_price) |>
+  arrange(high_price)
+by_z
+
+wald <- by_z |>
+  summarise(
+    numerator = diff(mean_y),
+    denominator = diff(mean_a),
+    estimate = numerator / denominator
+  )
+```
+
+### Modern
+
+Two saturated linear models give the numerator and denominator.
+
+```{r}
+#| label: wald-modern
+reduced_form <- lm(wt82_71 ~ high_price, data = nhefs_iv)
+first_stage <- lm(qsmk ~ high_price, data = nhefs_iv)
+```
+
+### Agreement
+
+```{r}
+#| label: wald-converge
+numerator <- coef(reduced_form)[["high_price"]]
+denominator <- coef(first_stage)[["high_price"]]
+
+tibble(
+  quantity = c(
+    "E[A | Z = 1]", "E[A | Z = 0]", "Numerator", "Denominator", "IV estimate"
+  ),
+  by_hand = c(by_z$mean_a[2:1], wald$numerator, wald$denominator, wald$estimate),
+  modern = c(
+    sum(coef(first_stage)), coef(first_stage)[[1]],
+    numerator, denominator, numerator / denominator
+  ),
+  book = c("0.2578", "0.1951", "0.1503", "0.0627", "2.4")
+) |>
+  converge(digits = 4)
+```
+
+## Program 16.2: two-stage least squares
+
+### By hand
+
+Regress $A$ on $Z$, then $Y$ on the predicted $A$.
+The residual variance uses the observed $A$, not the prediction, which is why the standard error printed by a manual second-stage `lm()` is wrong.
+
+```{r}
+#| label: tsls-by-hand
+tsls <- nhefs_iv |>
+  mutate(a_hat = mean(qsmk), .by = high_price) |>
+  summarise(
+    n = n(),
+    s_hat = sum((a_hat - mean(a_hat))^2),
+    beta = sum((a_hat - mean(a_hat)) * wt82_71) / s_hat,
+    intercept = mean(wt82_71) - beta * mean(qsmk),
+    sigma2 = sum((wt82_71 - intercept - beta * qsmk)^2) / (n - 2),
+    se = sqrt(sigma2 / s_hat)
+  )
+tsls |> select(beta, se)
+
+# first-stage F: how strongly does Z predict A?
+f_hand <- nhefs_iv |>
+  mutate(a_hat = mean(qsmk), .by = high_price) |>
+  summarise(f = sum((a_hat - mean(qsmk))^2) / (sum((qsmk - a_hat)^2) / (n() - 2))) |>
+  pull(f)
+```
+
+### Modern
+
+```{r}
+#| label: tsls-modern
+iv_fit <- ivreg(wt82_71 ~ qsmk | high_price, data = nhefs_iv)
+iv_se <- sqrt(vcov(iv_fit)["qsmk", "qsmk"])
+summary(iv_fit, diagnostics = TRUE)
+```
+
+### Agreement
+
+```{r}
+#| label: tsls-converge
+tibble(
+  quantity = c("IV estimate", "  lower 95%", "  upper 95%", "First-stage F"),
+  by_hand = c(tsls$beta + c(0, -1, 1) * z_crit * tsls$se, f_hand),
+  modern = c(
+    coef(iv_fit)[["qsmk"]] + c(0, -1, 1) * z_crit * iv_se,
+    summary(first_stage)$fstatistic[["value"]]
+  ),
+  book = c("2.4", "-36.5", "41.3", "0.8")
+) |>
+  converge()
+```
+
+## Program 16.3: g-estimation of an additive structural mean model
+
+If $Z$ is an instrument, $H(\psi) = Y - \psi A$ is independent of $Z$ at the true $\psi$.
+This is g-estimation as in Chapter 14, with $Z$ in place of $A$ as the variable being predicted.
+
+### By hand
+
+Setting the covariance of $H(\psi)$ and $Z$ to zero gives a ratio of covariances.
+
+```{r}
+#| label: smm-by-hand
+psi_hand <- nhefs_iv |>
+  summarise(psi = sum((high_price - mean(high_price)) * wt82_71) /
+    sum((high_price - mean(high_price)) * qsmk)) |>
+  pull(psi)
+```
+
+### Modern
+
+```{r}
+#| label: smm-modern
+fit_z <- function(psi) {
+  glm(
+    high_price ~ h,
+    family = binomial(),
+    data = mutate(nhefs_iv, h = wt82_71 - psi * qsmk),
+    control = glm.control(epsilon = 1e-12)
+  )
+}
+psi_modern <- uniroot(\(psi) coef(fit_z(psi))[["h"]], c(-10, 10), tol = 1e-9)$root
+```
+
+### Agreement
+
+```{r}
+#| label: smm-converge
+tibble(
+  quantity = "psi",
+  by_hand = psi_hand,
+  modern = psi_modern,
+  book = "2.4"
+) |>
+  converge()
+```
+
+### Interval by test inversion
+
+As in Program 14.2, the 95% interval is the set of $\psi$ values the test does not reject.
+
+```{r}
+#| label: fig-inversion
+#| fig-cap: "P-value of the association between Z and H(psi)."
+inversion <- tibble(psi = c(seq(-1000, 1000, by = 20), psi_modern)) |>
+  arrange(psi) |>
+  mutate(p_value = map_dbl(psi, \(psi) {
+    fit <- fit_z(psi)
+    2 * pnorm(-abs(coef(fit)[["h"]] / sqrt(sandwich::sandwich(fit)["h", "h"])))
+  }))
+
+ggplot(inversion, aes(psi, p_value)) +
+  geom_hline(yintercept = 0.05, linetype = "dashed", colour = "grey50") +
+  geom_line(colour = arm_colours[["0"]]) +
+  labs(x = expression(psi), y = "P-value") +
+  expand_limits(y = 0)
+
+inversion |> summarise(smallest_p = min(p_value))
+```
+
+No value between -1000 and 1000 kg is rejected, and going further out does not help: as $|\psi|$ grows the test turns into a test of the $Z$-$A$ association, which is itself not significant.
+With an instrument this weak the data do not bound the effect at all, and the two-stage least squares interval, wide as it is, overstates what is known.
+
+## Program 16.4: other price cut-offs
+
+### By hand
+
+```{r}
+#| label: cutoffs-by-hand
+cutoffs <- c(1.6, 1.7, 1.8, 1.9)
+
+wald_at <- function(cutoff) {
+  nhefs_iv |>
+    mutate(z = price82 >= cutoff) |>
+    summarise(y = mean(wt82_71), a = mean(qsmk), .by = z) |>
+    arrange(z) |>
+    summarise(estimate = diff(y) / diff(a)) |>
+    pull(estimate)
+}
+```
+
+### Modern
+
+```{r}
+#| label: cutoffs-modern
+cutoff_fits <- cutoffs |>
+  map(\(cutoff) {
+    data <- mutate(nhefs_iv, z = as.integer(price82 >= cutoff))
+    fit <- ivreg(wt82_71 ~ qsmk | z, data = data)
+    tibble(cutoff, estimate = coef(fit)[["qsmk"]], se = sqrt(vcov(fit)["qsmk", "qsmk"]))
+  }) |>
+  list_rbind() |>
+  mutate(low = estimate - z_crit * se, high = estimate + z_crit * se)
+cutoff_fits
+```
+
+### Agreement
+
+```{r}
+#| label: cutoffs-converge
+tibble(
+  quantity = str_c("Price at least $", cutoffs, "0"),
+  by_hand = map_dbl(cutoffs, wald_at),
+  modern = cutoff_fits$estimate,
+  book = c("41.3", "-40.9", "-21.1", "-12.8")
+) |>
+  converge()
+```
+
+## Program 16.5: conditioning on baseline covariates
+
+The instrumental conditions are now assumed to hold within levels of the covariates, and the effect is assumed constant across them.
+
+### By hand
+
+Remove the covariates from $Y$, $A$ and $Z$ by regression, then take the ratio of covariances of the residuals (the Frisch-Waugh-Lovell theorem).
+
+```{r}
+#| label: covariates-by-hand
+covariates <- c(
+  "sex", "race", "age", "smokeintensity", "smokeyrs", "exercise", "active", "wt71"
+)
+x_v <- model.matrix(reformulate(covariates), data = nhefs_iv)
+residualize <- function(v) v - drop(x_v %*% wls_by_hand(x_v, v)$beta)
+
+adjusted_hand <- nhefs_iv |>
+  summarise(
+    estimate = sum(residualize(high_price) * residualize(wt82_71)) /
+      sum(residualize(high_price) * residualize(qsmk))
+  ) |>
+  pull(estimate)
+```
+
+### Modern
+
+In `ivreg()` the three parts are exogenous covariates, endogenous treatment and instrument.
+
+```{r}
+#| label: covariates-modern
+adjusted_fit <- ivreg(
+  wt82_71 ~ sex + race + age + smokeintensity + smokeyrs + exercise + active + wt71 |
+    qsmk | high_price,
+  data = nhefs_iv
+)
+```
+
+### Agreement
+
+```{r}
+#| label: covariates-converge
+tibble(
+  quantity = "IV estimate, adjusted",
+  by_hand = adjusted_hand,
+  modern = coef(adjusted_fit)[["qsmk"]]
+) |>
+  converge()
+
+confint(adjusted_fit, "qsmk")
+```
+
+The book gives no number here, only that adjustment reduced the estimate and widened the interval.

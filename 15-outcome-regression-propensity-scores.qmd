@@ -1,0 +1,293 @@
+# 15. Outcome regression and propensity scores
+
+```{r}
+#| label: setup
+source(here::here("R", "setup.R"))
+
+nhefs <- read_nhefs()
+nhefs_obs <- filter(nhefs, cens == 0)
+z <- qnorm(0.975)
+```
+
+## Program 15.1: outcome regression
+
+The estimand is conditional: $E[Y^{a=1, c=0} \mid L] - E[Y^{a=0, c=0} \mid L]$.
+With a product term between $A$ and smoking intensity $V$ it equals $\beta_1 + \beta_2 V$, a different number at each intensity.
+Without product terms the model assumes a single number that is both the conditional and the marginal effect.
+
+### By hand
+
+A contrast is a weighted sum of coefficients, $c'\hat\beta$, with variance $c'\hat V c$.
+
+```{r}
+#| label: contrasts-by-hand
+emm_formula <- reformulate(c("qsmk", l_terms, "qsmk:smokeintensity"), response = "wt82_71")
+main_formula <- reformulate(c("qsmk", l_terms), response = "wt82_71")
+
+x_emm <- model.matrix(emm_formula, nhefs_obs)
+emm <- wls_by_hand(x_emm, nhefs_obs$wt82_71)
+
+effect_at <- function(v) {
+  contrast <- (colnames(x_emm) == "qsmk") + v * (colnames(x_emm) == "qsmk:smokeintensity")
+  estimate <- sum(contrast * emm$beta)
+  se <- sqrt(drop(t(contrast) %*% emm$vcov_model %*% contrast))
+  estimate + c(0, -1, 1) * z * se
+}
+
+main <- wls_by_hand(model.matrix(main_formula, nhefs_obs), nhefs_obs$wt82_71)
+main_hand <- main$beta[["qsmk"]] + c(0, -1, 1) * z * sqrt(main$vcov_model["qsmk", "qsmk"])
+```
+
+### Modern
+
+```{r}
+#| label: contrasts-modern
+emm_fit <- lm(emm_formula, data = nhefs_obs)
+by_intensity <- comparisons(
+  emm_fit,
+  variables = "qsmk", newdata = datagrid(smokeintensity = c(5, 40))
+)
+by_intensity
+
+main_fit <- lm(main_formula, data = nhefs_obs)
+main_modern <- avg_comparisons(main_fit, variables = "qsmk")
+```
+
+### Agreement
+
+```{r}
+#| label: contrasts-converge
+tibble(
+  quantity = c(
+    "beta_1", "beta_2",
+    "Effect at 5 cigarettes/day", "  lower 95%", "  upper 95%",
+    "Effect at 40 cigarettes/day", "  lower 95%", "  upper 95%",
+    "Effect, no product term", "  lower 95%", "  upper 95%"
+  ),
+  by_hand = c(
+    emm$beta[c("qsmk", "qsmk:smokeintensity")],
+    effect_at(5), effect_at(40), main_hand
+  ),
+  modern = c(
+    coef(emm_fit)[c("qsmk", "qsmk:smokeintensity")],
+    with(by_intensity, c(
+      estimate[1], conf.low[1], conf.high[1],
+      estimate[2], conf.low[2], conf.high[2]
+    )),
+    main_modern$estimate, main_modern$conf.low, main_modern$conf.high
+  ),
+  book = c("2.6", "0.05", "2.8", "1.5", "4.1", "4.4", "2.8", "6.1", "3.5", "2.6", "4.3")
+) |>
+  converge()
+```
+
+## Program 15.2: the propensity score
+
+$\pi(L) = \Pr[A = 1 \mid L]$ is estimated in all 1629 people.
+
+### By hand
+
+```{r}
+#| label: ps-by-hand
+ps_formula <- reformulate(l_terms, response = "qsmk")
+ps_hand <- logit_by_hand(model.matrix(ps_formula, nhefs), nhefs$qsmk)$fitted
+```
+
+### Modern
+
+```{r}
+#| label: ps-modern
+ps_fit <- glm(ps_formula, family = binomial(), data = nhefs)
+nhefs <- nhefs |> mutate(ps = fitted(ps_fit))
+```
+
+### Agreement
+
+```{r}
+#| label: ps-converge
+ps_summary <- function(ps) c(range(ps), mean(ps[nhefs$qsmk == 1]), mean(ps[nhefs$qsmk == 0]))
+
+tibble(
+  quantity = c("Lowest", "Highest", "Mean in quitters", "Mean in non-quitters"),
+  by_hand = ps_summary(ps_hand),
+  modern = ps_summary(nhefs$ps),
+  book = c("0.053", "0.793", "0.312", "0.245")
+) |>
+  converge()
+```
+
+```{r}
+#| label: fig-ps
+#| fig-cap: "Estimated propensity score in non-quitters (above) and quitters (below), as in Figure 15.1."
+nhefs |>
+  mutate(bin = floor(ps / 0.05) * 0.05 + 0.025) |>
+  count(qsmk, bin) |>
+  mutate(signed = if_else(qsmk == 1, -n, n)) |>
+  ggplot(aes(bin, signed, fill = factor(qsmk))) +
+  geom_col(width = 0.045) +
+  geom_text(aes(label = n, vjust = if_else(qsmk == 1, 1.3, -0.4)), size = 3) +
+  geom_hline(yintercept = 0, linewidth = 0.3) +
+  scale_fill_manual(values = arm_colours, labels = c("Did not quit", "Quit")) +
+  scale_y_continuous(labels = abs, expand = expansion(mult = 0.1)) +
+  labs(x = "Estimated propensity score", y = "People", fill = NULL) +
+  theme(legend.position = "top")
+```
+
+## Program 15.3: stratification on propensity score deciles
+
+The estimand is now the effect within each decile of $\pi(L)$.
+Deciles are cut on ranks, which reproduces the book.
+Cutting at R's default `quantile()` breaks moves four people between deciles and changes the extremes to -0.01 and 6.54.
+
+### By hand
+
+```{r}
+#| label: deciles-by-hand
+nhefs <- nhefs |> mutate(decile = floor(10 * rank(ps) / (n() + 1)) + 1)
+
+decile_hand <- nhefs |>
+  filter(cens == 0) |>
+  summarise(n = n(), mean = mean(wt82_71), var = var(wt82_71) / n, .by = c(decile, qsmk)) |>
+  arrange(decile, qsmk) |>
+  summarise(
+    estimate = mean[2] - mean[1],
+    se = sqrt(sum(var)),
+    .by = decile
+  )
+```
+
+With no product terms, the single estimate is a weighted average of the decile effects.
+Least squares gives decile $s$ the weight $n_{1s} n_{0s} / n_s$.
+
+```{r}
+#| label: pooled-by-hand
+decile_weights <- nhefs |>
+  filter(cens == 0) |>
+  summarise(weight = sum(qsmk) * sum(1 - qsmk) / n(), .by = decile)
+
+pooled_hand <- decile_hand |>
+  left_join(decile_weights, by = "decile") |>
+  summarise(estimate = sum(weight * estimate) / sum(weight)) |>
+  pull(estimate)
+```
+
+### Modern
+
+`vcov = "HC2"` reproduces the unequal-variance standard error used by hand.
+
+```{r}
+#| label: deciles-modern
+nhefs_obs <- filter(nhefs, cens == 0)
+decile_fit <- lm(wt82_71 ~ qsmk * factor(decile), data = nhefs_obs)
+decile_modern <- avg_comparisons(
+  decile_fit,
+  variables = "qsmk", by = "decile", vcov = "HC2"
+) |>
+  as_tibble() |>
+  arrange(decile)
+
+pooled_fit <- lm(wt82_71 ~ qsmk + factor(decile), data = nhefs_obs)
+pooled_modern <- avg_comparisons(pooled_fit, variables = "qsmk")
+pooled_modern
+```
+
+```{r}
+#| label: fig-deciles
+#| fig-cap: "Effect of quitting within propensity score deciles, with 95% intervals. The line is the estimate from the model without product terms."
+ggplot(decile_modern, aes(factor(decile), estimate)) +
+  geom_hline(yintercept = pooled_modern$estimate, colour = arm_colours[["1"]]) +
+  geom_pointrange(aes(ymin = conf.low, ymax = conf.high), colour = arm_colours[["0"]]) +
+  labs(x = "Propensity score decile", y = "Effect on weight gain (kg)")
+```
+
+### Agreement
+
+```{r}
+#| label: deciles-converge
+tibble(
+  quantity = c(
+    "Smallest decile effect", "Largest decile effect",
+    "Largest decile standard error", "Effect, no product terms"
+  ),
+  by_hand = c(range(decile_hand$estimate), max(decile_hand$se), pooled_hand),
+  modern = c(
+    range(decile_modern$estimate), max(decile_modern$std.error),
+    pooled_modern$estimate
+  ),
+  book = c("0.0", "6.6", NA, "3.5")
+) |>
+  converge()
+```
+
+## Program 15.4: outcome regression and standardization on the propensity score
+
+The estimand returns to the marginal effect in all 1629 people.
+The model contains only $A$ and $\pi(L)$, with a product term in the second version.
+
+### By hand
+
+```{r}
+#| label: ps-standardize-by-hand
+standardize_ps <- function(data, product) {
+  obs <- filter(data, cens == 0)
+  x <- with(obs, cbind(1, qsmk, ps, if (product) qsmk * ps))
+  beta <- wls_by_hand(x, obs$wt82_71)$beta
+  # effect at ps, averaged over everyone
+  beta[[2]] + if (product) beta[[4]] * mean(data$ps) else 0
+}
+
+ps_effects <- function(data) {
+  ps <- fitted(glm(ps_formula, family = binomial(), data = data))
+  data <- mutate(data, ps = ps)
+  tibble(linear = standardize_ps(data, FALSE), product = standardize_ps(data, TRUE))
+}
+
+ps_std_hand <- ps_effects(nhefs)
+
+set.seed(15)
+boot_ps <- map(1:500, \(i) ps_effects(slice_sample(nhefs, prop = 1, replace = TRUE))) |>
+  list_rbind()
+```
+
+### Modern
+
+```{r}
+#| label: ps-standardize-modern
+linear_fit <- lm(wt82_71 ~ qsmk + ps, data = nhefs_obs)
+product_fit <- lm(wt82_71 ~ qsmk * ps, data = nhefs_obs)
+
+linear_modern <- avg_comparisons(linear_fit, variables = "qsmk", newdata = nhefs)
+product_modern <- avg_comparisons(product_fit, variables = "qsmk", newdata = nhefs)
+```
+
+### Agreement
+
+```{r}
+#| label: ps-standardize-converge
+tibble(
+  quantity = c("Effect, linear propensity score", "Effect, with product term"),
+  by_hand = c(ps_std_hand$linear, ps_std_hand$product),
+  modern = c(linear_modern$estimate, product_modern$estimate),
+  book = "3.6"
+) |>
+  converge()
+```
+
+The regression intervals treat the propensity score as known; the bootstrap re-estimates it.
+
+```{r}
+#| label: ps-intervals
+tibble(
+  model = rep(c("linear", "product term"), each = 2),
+  method = rep(c("regression", "bootstrap"), times = 2),
+  estimate = rep(c(linear_modern$estimate, product_modern$estimate), each = 2),
+  se = c(
+    linear_modern$std.error, sd(boot_ps$linear),
+    product_modern$std.error, sd(boot_ps$product)
+  ),
+  low = estimate - z * se,
+  high = estimate + z * se
+)
+```
+
+The book reports (2.7, 4.5) from the regression with a linear term and (2.7, 4.6) from the bootstrap.
