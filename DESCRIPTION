@@ -2,7 +2,7 @@ Package: whatifr
 Title: R Code for Part II of Causal Inference: What If
 Version: 1.0.0
 Description: Not a package. Lists the dependencies of the Quarto book.
-URL: https://github.com/tommytiv/cibookex-r
+URL: https://github.com/tathornhill/cibookex-r
 Depends:
     R (>= 4.2.0)
 Imports:
