@@ -330,8 +330,8 @@ window.Quarto = {
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>      <span class="at">.by =</span> a</span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">|&gt;</span></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>      <span class="at">conf.low =</span> mean <span class="sc">-</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> se,</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">conf.high =</span> mean <span class="sc">+</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> se</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>      <span class="at">conf_low =</span> mean <span class="sc">-</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> se,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">conf_high =</span> mean <span class="sc">+</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> se</span>
 <span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">|&gt;</span></span>
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">arrange</span>(a)</span>
 <span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>}</span>
@@ -346,8 +346,8 @@ window.Quarto = {
 <th style="text-align: right;">n</th>
 <th style="text-align: right;">mean</th>
 <th style="text-align: right;">se</th>
-<th style="text-align: right;">conf.low</th>
-<th style="text-align: right;">conf.high</th>
+<th style="text-align: right;">conf_low</th>
+<th style="text-align: right;">conf_high</th>
 </tr>
 </thead>
 <tbody>
@@ -381,8 +381,8 @@ window.Quarto = {
 <th style="text-align: right;">n</th>
 <th style="text-align: right;">mean</th>
 <th style="text-align: right;">se</th>
-<th style="text-align: right;">conf.low</th>
-<th style="text-align: right;">conf.high</th>
+<th style="text-align: right;">conf_low</th>
+<th style="text-align: right;">conf_high</th>
 </tr>
 </thead>
 <tbody>
@@ -428,7 +428,7 @@ window.Quarto = {
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="fu">factor</span>(a), y)) <span class="sc">+</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">colour =</span> <span class="st">"grey60"</span>) <span class="sc">+</span></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_pointrange</span>(</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">y =</span> mean, <span class="at">ymin =</span> conf.low, <span class="at">ymax =</span> conf.high),</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">y =</span> mean, <span class="at">ymin =</span> conf_low, <span class="at">ymax =</span> conf_high),</span>
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> <span class="fu">bind_rows</span>(</span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Figure 11.1"</span> <span class="ot">=</span> <span class="fu">group_means</span>(fig_11_1),</span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Figure 11.2"</span> <span class="ot">=</span> <span class="fu">group_means</span>(fig_11_2),</span>
@@ -479,23 +479,23 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">converge</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div id="xptjaguyti" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#xptjaguyti table {
+<div id="kpwabeqkmz" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#kpwabeqkmz table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#xptjaguyti thead, #xptjaguyti tbody, #xptjaguyti tfoot, #xptjaguyti tr, #xptjaguyti td, #xptjaguyti th {
+#kpwabeqkmz thead, #kpwabeqkmz tbody, #kpwabeqkmz tfoot, #kpwabeqkmz tr, #kpwabeqkmz td, #kpwabeqkmz th {
   border-style: none;
 }
 
-#xptjaguyti p {
+#kpwabeqkmz p {
   margin: 0;
   padding: 0;
 }
 
-#xptjaguyti .gt_table {
+#kpwabeqkmz .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -521,12 +521,12 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-left-color: #D3D3D3;
 }
 
-#xptjaguyti .gt_caption {
+#kpwabeqkmz .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#xptjaguyti .gt_title {
+#kpwabeqkmz .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -538,7 +538,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-width: 0;
 }
 
-#xptjaguyti .gt_subtitle {
+#kpwabeqkmz .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -550,7 +550,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-top-width: 0;
 }
 
-#xptjaguyti .gt_heading {
+#kpwabeqkmz .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -562,13 +562,13 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#xptjaguyti .gt_bottom_border {
+#kpwabeqkmz .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#xptjaguyti .gt_col_headings {
+#kpwabeqkmz .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -583,7 +583,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#xptjaguyti .gt_col_heading {
+#kpwabeqkmz .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -603,7 +603,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   overflow-x: hidden;
 }
 
-#xptjaguyti .gt_column_spanner_outer {
+#kpwabeqkmz .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -615,15 +615,15 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 4px;
 }
 
-#xptjaguyti .gt_column_spanner_outer:first-child {
+#kpwabeqkmz .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#xptjaguyti .gt_column_spanner_outer:last-child {
+#kpwabeqkmz .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#xptjaguyti .gt_column_spanner {
+#kpwabeqkmz .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -635,11 +635,11 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   width: 100%;
 }
 
-#xptjaguyti .gt_spanner_row {
+#kpwabeqkmz .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#xptjaguyti .gt_group_heading {
+#kpwabeqkmz .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -665,7 +665,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   text-align: left;
 }
 
-#xptjaguyti .gt_empty_group_heading {
+#kpwabeqkmz .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -680,15 +680,15 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   vertical-align: middle;
 }
 
-#xptjaguyti .gt_from_md > :first-child {
+#kpwabeqkmz .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#xptjaguyti .gt_from_md > :last-child {
+#kpwabeqkmz .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#xptjaguyti .gt_row {
+#kpwabeqkmz .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -707,7 +707,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   overflow-x: hidden;
 }
 
-#xptjaguyti .gt_stub {
+#kpwabeqkmz .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -720,7 +720,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#xptjaguyti .gt_stub_row_group {
+#kpwabeqkmz .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -734,15 +734,15 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   vertical-align: top;
 }
 
-#xptjaguyti .gt_row_group_first td {
+#kpwabeqkmz .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#xptjaguyti .gt_row_group_first th {
+#kpwabeqkmz .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#xptjaguyti .gt_summary_row {
+#kpwabeqkmz .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -752,16 +752,16 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#xptjaguyti .gt_first_summary_row {
+#kpwabeqkmz .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#xptjaguyti .gt_first_summary_row.thick {
+#kpwabeqkmz .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#xptjaguyti .gt_last_summary_row {
+#kpwabeqkmz .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -771,7 +771,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-color: #D3D3D3;
 }
 
-#xptjaguyti .gt_grand_summary_row {
+#kpwabeqkmz .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -781,7 +781,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#xptjaguyti .gt_first_grand_summary_row {
+#kpwabeqkmz .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -791,7 +791,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-top-color: #D3D3D3;
 }
 
-#xptjaguyti .gt_last_grand_summary_row_top {
+#kpwabeqkmz .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -801,11 +801,11 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-color: #D3D3D3;
 }
 
-#xptjaguyti .gt_striped {
+#kpwabeqkmz .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#xptjaguyti .gt_table_body {
+#kpwabeqkmz .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -814,7 +814,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-color: #D3D3D3;
 }
 
-#xptjaguyti .gt_footnotes {
+#kpwabeqkmz .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -828,7 +828,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#xptjaguyti .gt_footnote {
+#kpwabeqkmz .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -837,7 +837,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#xptjaguyti .gt_sourcenotes {
+#kpwabeqkmz .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -851,7 +851,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#xptjaguyti .gt_sourcenote {
+#kpwabeqkmz .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -859,72 +859,72 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#xptjaguyti .gt_left {
+#kpwabeqkmz .gt_left {
   text-align: left;
 }
 
-#xptjaguyti .gt_center {
+#kpwabeqkmz .gt_center {
   text-align: center;
 }
 
-#xptjaguyti .gt_right {
+#kpwabeqkmz .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#xptjaguyti .gt_font_normal {
+#kpwabeqkmz .gt_font_normal {
   font-weight: normal;
 }
 
-#xptjaguyti .gt_font_bold {
+#kpwabeqkmz .gt_font_bold {
   font-weight: bold;
 }
 
-#xptjaguyti .gt_font_italic {
+#kpwabeqkmz .gt_font_italic {
   font-style: italic;
 }
 
-#xptjaguyti .gt_super {
+#kpwabeqkmz .gt_super {
   font-size: 65%;
 }
 
-#xptjaguyti .gt_footnote_marks {
+#kpwabeqkmz .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#xptjaguyti .gt_asterisk {
+#kpwabeqkmz .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#xptjaguyti .gt_indent_1 {
+#kpwabeqkmz .gt_indent_1 {
   text-indent: 5px;
 }
 
-#xptjaguyti .gt_indent_2 {
+#kpwabeqkmz .gt_indent_2 {
   text-indent: 10px;
 }
 
-#xptjaguyti .gt_indent_3 {
+#kpwabeqkmz .gt_indent_3 {
   text-indent: 15px;
 }
 
-#xptjaguyti .gt_indent_4 {
+#kpwabeqkmz .gt_indent_4 {
   text-indent: 20px;
 }
 
-#xptjaguyti .gt_indent_5 {
+#kpwabeqkmz .gt_indent_5 {
   text-indent: 25px;
 }
 
-#xptjaguyti .katex-display {
+#kpwabeqkmz .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#xptjaguyti div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#kpwabeqkmz div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -937,7 +937,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <th id="modern" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">modern</th>
 <th id="book" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">book</th>
 <th id="difference" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">difference</th>
-<th id="matches-book" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">matches book</th>
+<th id="matches_book" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">matches book</th>
 </tr>
 </thead>
 <tbody class="gt_table_body">
@@ -947,7 +947,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <td class="gt_row gt_right" headers="modern">67.500</td>
 <td class="gt_row gt_right" headers="book">67.50</td>
 <td class="gt_row gt_right" headers="difference">1e-14</td>
-<td class="gt_row gt_right" headers="matches-book">yes</td>
+<td class="gt_row gt_right" headers="matches_book">yes</td>
 </tr>
 <tr class="even">
 <td class="gt_row gt_left" headers="quantity">Fig 11.1, A = 1</td>
@@ -955,7 +955,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <td class="gt_row gt_right" headers="modern">146.250</td>
 <td class="gt_row gt_right" headers="book">146.25</td>
 <td class="gt_row gt_right" headers="difference">0e+00</td>
-<td class="gt_row gt_right" headers="matches-book">yes</td>
+<td class="gt_row gt_right" headers="matches_book">yes</td>
 </tr>
 <tr class="odd">
 <td class="gt_row gt_left" headers="quantity">Fig 11.2, A = 1</td>
@@ -963,7 +963,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <td class="gt_row gt_right" headers="modern">70.000</td>
 <td class="gt_row gt_right" headers="book">70.0</td>
 <td class="gt_row gt_right" headers="difference">3e-14</td>
-<td class="gt_row gt_right" headers="matches-book">yes</td>
+<td class="gt_row gt_right" headers="matches_book">yes</td>
 </tr>
 <tr class="even">
 <td class="gt_row gt_left" headers="quantity">Fig 11.2, A = 2</td>
@@ -971,7 +971,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <td class="gt_row gt_right" headers="modern">80.000</td>
 <td class="gt_row gt_right" headers="book">80.0</td>
 <td class="gt_row gt_right" headers="difference">0e+00</td>
-<td class="gt_row gt_right" headers="matches-book">yes</td>
+<td class="gt_row gt_right" headers="matches_book">yes</td>
 </tr>
 <tr class="odd">
 <td class="gt_row gt_left" headers="quantity">Fig 11.2, A = 3</td>
@@ -979,7 +979,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <td class="gt_row gt_right" headers="modern">117.500</td>
 <td class="gt_row gt_right" headers="book">117.5</td>
 <td class="gt_row gt_right" headers="difference">0e+00</td>
-<td class="gt_row gt_right" headers="matches-book">yes</td>
+<td class="gt_row gt_right" headers="matches_book">yes</td>
 </tr>
 <tr class="even">
 <td class="gt_row gt_left" headers="quantity">Fig 11.2, A = 4</td>
@@ -987,7 +987,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <td class="gt_row gt_right" headers="modern">195.000</td>
 <td class="gt_row gt_right" headers="book">195.0</td>
 <td class="gt_row gt_right" headers="difference">0e+00</td>
-<td class="gt_row gt_right" headers="matches-book">yes</td>
+<td class="gt_row gt_right" headers="matches_book">yes</td>
 </tr>
 </tbody>
 </table>
@@ -1073,23 +1073,23 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
 <span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">converge</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div id="qykbbqzhrh" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#qykbbqzhrh table {
+<div id="fmkhbrqpaf" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#fmkhbrqpaf table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#qykbbqzhrh thead, #qykbbqzhrh tbody, #qykbbqzhrh tfoot, #qykbbqzhrh tr, #qykbbqzhrh td, #qykbbqzhrh th {
+#fmkhbrqpaf thead, #fmkhbrqpaf tbody, #fmkhbrqpaf tfoot, #fmkhbrqpaf tr, #fmkhbrqpaf td, #fmkhbrqpaf th {
   border-style: none;
 }
 
-#qykbbqzhrh p {
+#fmkhbrqpaf p {
   margin: 0;
   padding: 0;
 }
 
-#qykbbqzhrh .gt_table {
+#fmkhbrqpaf .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1115,12 +1115,12 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-left-color: #D3D3D3;
 }
 
-#qykbbqzhrh .gt_caption {
+#fmkhbrqpaf .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#qykbbqzhrh .gt_title {
+#fmkhbrqpaf .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -1132,7 +1132,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-width: 0;
 }
 
-#qykbbqzhrh .gt_subtitle {
+#fmkhbrqpaf .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1144,7 +1144,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-top-width: 0;
 }
 
-#qykbbqzhrh .gt_heading {
+#fmkhbrqpaf .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1156,13 +1156,13 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#qykbbqzhrh .gt_bottom_border {
+#fmkhbrqpaf .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#qykbbqzhrh .gt_col_headings {
+#fmkhbrqpaf .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1177,7 +1177,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#qykbbqzhrh .gt_col_heading {
+#fmkhbrqpaf .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1197,7 +1197,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   overflow-x: hidden;
 }
 
-#qykbbqzhrh .gt_column_spanner_outer {
+#fmkhbrqpaf .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1209,15 +1209,15 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 4px;
 }
 
-#qykbbqzhrh .gt_column_spanner_outer:first-child {
+#fmkhbrqpaf .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#qykbbqzhrh .gt_column_spanner_outer:last-child {
+#fmkhbrqpaf .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#qykbbqzhrh .gt_column_spanner {
+#fmkhbrqpaf .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1229,11 +1229,11 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   width: 100%;
 }
 
-#qykbbqzhrh .gt_spanner_row {
+#fmkhbrqpaf .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#qykbbqzhrh .gt_group_heading {
+#fmkhbrqpaf .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1259,7 +1259,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   text-align: left;
 }
 
-#qykbbqzhrh .gt_empty_group_heading {
+#fmkhbrqpaf .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1274,15 +1274,15 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   vertical-align: middle;
 }
 
-#qykbbqzhrh .gt_from_md > :first-child {
+#fmkhbrqpaf .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#qykbbqzhrh .gt_from_md > :last-child {
+#fmkhbrqpaf .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#qykbbqzhrh .gt_row {
+#fmkhbrqpaf .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1301,7 +1301,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   overflow-x: hidden;
 }
 
-#qykbbqzhrh .gt_stub {
+#fmkhbrqpaf .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1314,7 +1314,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#qykbbqzhrh .gt_stub_row_group {
+#fmkhbrqpaf .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1328,15 +1328,15 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   vertical-align: top;
 }
 
-#qykbbqzhrh .gt_row_group_first td {
+#fmkhbrqpaf .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#qykbbqzhrh .gt_row_group_first th {
+#fmkhbrqpaf .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#qykbbqzhrh .gt_summary_row {
+#fmkhbrqpaf .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1346,16 +1346,16 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#qykbbqzhrh .gt_first_summary_row {
+#fmkhbrqpaf .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#qykbbqzhrh .gt_first_summary_row.thick {
+#fmkhbrqpaf .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#qykbbqzhrh .gt_last_summary_row {
+#fmkhbrqpaf .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1365,7 +1365,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-color: #D3D3D3;
 }
 
-#qykbbqzhrh .gt_grand_summary_row {
+#fmkhbrqpaf .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1375,7 +1375,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#qykbbqzhrh .gt_first_grand_summary_row {
+#fmkhbrqpaf .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1385,7 +1385,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-top-color: #D3D3D3;
 }
 
-#qykbbqzhrh .gt_last_grand_summary_row_top {
+#fmkhbrqpaf .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1395,11 +1395,11 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-color: #D3D3D3;
 }
 
-#qykbbqzhrh .gt_striped {
+#fmkhbrqpaf .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#qykbbqzhrh .gt_table_body {
+#fmkhbrqpaf .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1408,7 +1408,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-color: #D3D3D3;
 }
 
-#qykbbqzhrh .gt_footnotes {
+#fmkhbrqpaf .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1422,7 +1422,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#qykbbqzhrh .gt_footnote {
+#fmkhbrqpaf .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1431,7 +1431,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#qykbbqzhrh .gt_sourcenotes {
+#fmkhbrqpaf .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1445,7 +1445,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#qykbbqzhrh .gt_sourcenote {
+#fmkhbrqpaf .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1453,72 +1453,72 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#qykbbqzhrh .gt_left {
+#fmkhbrqpaf .gt_left {
   text-align: left;
 }
 
-#qykbbqzhrh .gt_center {
+#fmkhbrqpaf .gt_center {
   text-align: center;
 }
 
-#qykbbqzhrh .gt_right {
+#fmkhbrqpaf .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#qykbbqzhrh .gt_font_normal {
+#fmkhbrqpaf .gt_font_normal {
   font-weight: normal;
 }
 
-#qykbbqzhrh .gt_font_bold {
+#fmkhbrqpaf .gt_font_bold {
   font-weight: bold;
 }
 
-#qykbbqzhrh .gt_font_italic {
+#fmkhbrqpaf .gt_font_italic {
   font-style: italic;
 }
 
-#qykbbqzhrh .gt_super {
+#fmkhbrqpaf .gt_super {
   font-size: 65%;
 }
 
-#qykbbqzhrh .gt_footnote_marks {
+#fmkhbrqpaf .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#qykbbqzhrh .gt_asterisk {
+#fmkhbrqpaf .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#qykbbqzhrh .gt_indent_1 {
+#fmkhbrqpaf .gt_indent_1 {
   text-indent: 5px;
 }
 
-#qykbbqzhrh .gt_indent_2 {
+#fmkhbrqpaf .gt_indent_2 {
   text-indent: 10px;
 }
 
-#qykbbqzhrh .gt_indent_3 {
+#fmkhbrqpaf .gt_indent_3 {
   text-indent: 15px;
 }
 
-#qykbbqzhrh .gt_indent_4 {
+#fmkhbrqpaf .gt_indent_4 {
   text-indent: 20px;
 }
 
-#qykbbqzhrh .gt_indent_5 {
+#fmkhbrqpaf .gt_indent_5 {
   text-indent: 25px;
 }
 
-#qykbbqzhrh .katex-display {
+#fmkhbrqpaf .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#qykbbqzhrh div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#fmkhbrqpaf div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1531,7 +1531,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <th id="modern" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">modern</th>
 <th id="book" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">book</th>
 <th id="difference" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">difference</th>
-<th id="matches-book" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">matches book</th>
+<th id="matches_book" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">matches book</th>
 </tr>
 </thead>
 <tbody class="gt_table_body">
@@ -1541,7 +1541,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <td class="gt_row gt_right" headers="modern">24.546</td>
 <td class="gt_row gt_right" headers="book">24.55</td>
 <td class="gt_row gt_right" headers="difference">2e-14</td>
-<td class="gt_row gt_right" headers="matches-book">yes</td>
+<td class="gt_row gt_right" headers="matches_book">yes</td>
 </tr>
 <tr class="even">
 <td class="gt_row gt_left" headers="quantity">theta_1</td>
@@ -1549,7 +1549,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <td class="gt_row gt_right" headers="modern">2.137</td>
 <td class="gt_row gt_right" headers="book">2.14</td>
 <td class="gt_row gt_right" headers="difference">4e-16</td>
-<td class="gt_row gt_right" headers="matches-book">yes</td>
+<td class="gt_row gt_right" headers="matches_book">yes</td>
 </tr>
 <tr class="odd">
 <td class="gt_row gt_left" headers="quantity">E[Y | A = 90]</td>
@@ -1557,7 +1557,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <td class="gt_row gt_right" headers="modern">216.890</td>
 <td class="gt_row gt_right" headers="book">216.9</td>
 <td class="gt_row gt_right" headers="difference">6e-14</td>
-<td class="gt_row gt_right" headers="matches-book">yes</td>
+<td class="gt_row gt_right" headers="matches_book">yes</td>
 </tr>
 <tr class="even">
 <td class="gt_row gt_left" headers="quantity">lower 95%</td>
@@ -1565,7 +1565,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <td class="gt_row gt_right" headers="modern">172.147</td>
 <td class="gt_row gt_right" headers="book">172.1</td>
 <td class="gt_row gt_right" headers="difference">6e-14</td>
-<td class="gt_row gt_right" headers="matches-book">yes</td>
+<td class="gt_row gt_right" headers="matches_book">yes</td>
 </tr>
 <tr class="odd">
 <td class="gt_row gt_left" headers="quantity">upper 95%</td>
@@ -1573,7 +1573,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <td class="gt_row gt_right" headers="modern">261.633</td>
 <td class="gt_row gt_right" headers="book">261.6</td>
 <td class="gt_row gt_right" headers="difference">6e-14</td>
-<td class="gt_row gt_right" headers="matches-book">yes</td>
+<td class="gt_row gt_right" headers="matches_book">yes</td>
 </tr>
 </tbody>
 </table>
@@ -1627,23 +1627,23 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
 <span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">converge</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div id="szpmdrhlee" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#szpmdrhlee table {
+<div id="sgzxmvfbpa" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#sgzxmvfbpa table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#szpmdrhlee thead, #szpmdrhlee tbody, #szpmdrhlee tfoot, #szpmdrhlee tr, #szpmdrhlee td, #szpmdrhlee th {
+#sgzxmvfbpa thead, #sgzxmvfbpa tbody, #sgzxmvfbpa tfoot, #sgzxmvfbpa tr, #sgzxmvfbpa td, #sgzxmvfbpa th {
   border-style: none;
 }
 
-#szpmdrhlee p {
+#sgzxmvfbpa p {
   margin: 0;
   padding: 0;
 }
 
-#szpmdrhlee .gt_table {
+#sgzxmvfbpa .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1669,12 +1669,12 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-left-color: #D3D3D3;
 }
 
-#szpmdrhlee .gt_caption {
+#sgzxmvfbpa .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#szpmdrhlee .gt_title {
+#sgzxmvfbpa .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -1686,7 +1686,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-width: 0;
 }
 
-#szpmdrhlee .gt_subtitle {
+#sgzxmvfbpa .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1698,7 +1698,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-top-width: 0;
 }
 
-#szpmdrhlee .gt_heading {
+#sgzxmvfbpa .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1710,13 +1710,13 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#szpmdrhlee .gt_bottom_border {
+#sgzxmvfbpa .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#szpmdrhlee .gt_col_headings {
+#sgzxmvfbpa .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1731,7 +1731,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#szpmdrhlee .gt_col_heading {
+#sgzxmvfbpa .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1751,7 +1751,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   overflow-x: hidden;
 }
 
-#szpmdrhlee .gt_column_spanner_outer {
+#sgzxmvfbpa .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1763,15 +1763,15 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 4px;
 }
 
-#szpmdrhlee .gt_column_spanner_outer:first-child {
+#sgzxmvfbpa .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#szpmdrhlee .gt_column_spanner_outer:last-child {
+#sgzxmvfbpa .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#szpmdrhlee .gt_column_spanner {
+#sgzxmvfbpa .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1783,11 +1783,11 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   width: 100%;
 }
 
-#szpmdrhlee .gt_spanner_row {
+#sgzxmvfbpa .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#szpmdrhlee .gt_group_heading {
+#sgzxmvfbpa .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1813,7 +1813,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   text-align: left;
 }
 
-#szpmdrhlee .gt_empty_group_heading {
+#sgzxmvfbpa .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1828,15 +1828,15 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   vertical-align: middle;
 }
 
-#szpmdrhlee .gt_from_md > :first-child {
+#sgzxmvfbpa .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#szpmdrhlee .gt_from_md > :last-child {
+#sgzxmvfbpa .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#szpmdrhlee .gt_row {
+#sgzxmvfbpa .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1855,7 +1855,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   overflow-x: hidden;
 }
 
-#szpmdrhlee .gt_stub {
+#sgzxmvfbpa .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1868,7 +1868,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#szpmdrhlee .gt_stub_row_group {
+#sgzxmvfbpa .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1882,15 +1882,15 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   vertical-align: top;
 }
 
-#szpmdrhlee .gt_row_group_first td {
+#sgzxmvfbpa .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#szpmdrhlee .gt_row_group_first th {
+#sgzxmvfbpa .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#szpmdrhlee .gt_summary_row {
+#sgzxmvfbpa .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1900,16 +1900,16 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#szpmdrhlee .gt_first_summary_row {
+#sgzxmvfbpa .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#szpmdrhlee .gt_first_summary_row.thick {
+#sgzxmvfbpa .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#szpmdrhlee .gt_last_summary_row {
+#sgzxmvfbpa .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1919,7 +1919,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-color: #D3D3D3;
 }
 
-#szpmdrhlee .gt_grand_summary_row {
+#sgzxmvfbpa .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1929,7 +1929,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#szpmdrhlee .gt_first_grand_summary_row {
+#sgzxmvfbpa .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1939,7 +1939,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-top-color: #D3D3D3;
 }
 
-#szpmdrhlee .gt_last_grand_summary_row_top {
+#sgzxmvfbpa .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1949,11 +1949,11 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-color: #D3D3D3;
 }
 
-#szpmdrhlee .gt_striped {
+#sgzxmvfbpa .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#szpmdrhlee .gt_table_body {
+#sgzxmvfbpa .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1962,7 +1962,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-color: #D3D3D3;
 }
 
-#szpmdrhlee .gt_footnotes {
+#sgzxmvfbpa .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1976,7 +1976,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#szpmdrhlee .gt_footnote {
+#sgzxmvfbpa .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1985,7 +1985,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#szpmdrhlee .gt_sourcenotes {
+#sgzxmvfbpa .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1999,7 +1999,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#szpmdrhlee .gt_sourcenote {
+#sgzxmvfbpa .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -2007,72 +2007,72 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#szpmdrhlee .gt_left {
+#sgzxmvfbpa .gt_left {
   text-align: left;
 }
 
-#szpmdrhlee .gt_center {
+#sgzxmvfbpa .gt_center {
   text-align: center;
 }
 
-#szpmdrhlee .gt_right {
+#sgzxmvfbpa .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#szpmdrhlee .gt_font_normal {
+#sgzxmvfbpa .gt_font_normal {
   font-weight: normal;
 }
 
-#szpmdrhlee .gt_font_bold {
+#sgzxmvfbpa .gt_font_bold {
   font-weight: bold;
 }
 
-#szpmdrhlee .gt_font_italic {
+#sgzxmvfbpa .gt_font_italic {
   font-style: italic;
 }
 
-#szpmdrhlee .gt_super {
+#sgzxmvfbpa .gt_super {
   font-size: 65%;
 }
 
-#szpmdrhlee .gt_footnote_marks {
+#sgzxmvfbpa .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#szpmdrhlee .gt_asterisk {
+#sgzxmvfbpa .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#szpmdrhlee .gt_indent_1 {
+#sgzxmvfbpa .gt_indent_1 {
   text-indent: 5px;
 }
 
-#szpmdrhlee .gt_indent_2 {
+#sgzxmvfbpa .gt_indent_2 {
   text-indent: 10px;
 }
 
-#szpmdrhlee .gt_indent_3 {
+#sgzxmvfbpa .gt_indent_3 {
   text-indent: 15px;
 }
 
-#szpmdrhlee .gt_indent_4 {
+#sgzxmvfbpa .gt_indent_4 {
   text-indent: 20px;
 }
 
-#szpmdrhlee .gt_indent_5 {
+#sgzxmvfbpa .gt_indent_5 {
   text-indent: 25px;
 }
 
-#szpmdrhlee .katex-display {
+#sgzxmvfbpa .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#szpmdrhlee div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#sgzxmvfbpa div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -2085,7 +2085,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <th id="modern" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">modern</th>
 <th id="book" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">book</th>
 <th id="difference" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">difference</th>
-<th id="matches-book" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">matches book</th>
+<th id="matches_book" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">matches book</th>
 </tr>
 </thead>
 <tbody class="gt_table_body">
@@ -2095,7 +2095,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <td class="gt_row gt_right" headers="modern">−7.407</td>
 <td class="gt_row gt_right" headers="book">-7.41</td>
 <td class="gt_row gt_right" headers="difference">2e-12</td>
-<td class="gt_row gt_right" headers="matches-book">yes</td>
+<td class="gt_row gt_right" headers="matches_book">yes</td>
 </tr>
 <tr class="even">
 <td class="gt_row gt_left" headers="quantity">theta_1</td>
@@ -2103,7 +2103,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <td class="gt_row gt_right" headers="modern">4.107</td>
 <td class="gt_row gt_right" headers="book">4.11</td>
 <td class="gt_row gt_right" headers="difference">3e-14</td>
-<td class="gt_row gt_right" headers="matches-book">yes</td>
+<td class="gt_row gt_right" headers="matches_book">yes</td>
 </tr>
 <tr class="odd">
 <td class="gt_row gt_left" headers="quantity">theta_2</td>
@@ -2111,7 +2111,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <td class="gt_row gt_right" headers="modern">−0.020</td>
 <td class="gt_row gt_right" headers="book">-0.02</td>
 <td class="gt_row gt_right" headers="difference">3e-18</td>
-<td class="gt_row gt_right" headers="matches-book">yes</td>
+<td class="gt_row gt_right" headers="matches_book">yes</td>
 </tr>
 <tr class="even">
 <td class="gt_row gt_left" headers="quantity">E[Y | A = 90]</td>
@@ -2119,7 +2119,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <td class="gt_row gt_right" headers="modern">197.127</td>
 <td class="gt_row gt_right" headers="book">197.1</td>
 <td class="gt_row gt_right" headers="difference">1e-13</td>
-<td class="gt_row gt_right" headers="matches-book">yes</td>
+<td class="gt_row gt_right" headers="matches_book">yes</td>
 </tr>
 <tr class="odd">
 <td class="gt_row gt_left" headers="quantity">lower 95%</td>
@@ -2127,7 +2127,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <td class="gt_row gt_right" headers="modern">142.769</td>
 <td class="gt_row gt_right" headers="book">142.8</td>
 <td class="gt_row gt_right" headers="difference">1e-13</td>
-<td class="gt_row gt_right" headers="matches-book">yes</td>
+<td class="gt_row gt_right" headers="matches_book">yes</td>
 </tr>
 <tr class="even">
 <td class="gt_row gt_left" headers="quantity">upper 95%</td>
@@ -2135,7 +2135,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <td class="gt_row gt_right" headers="modern">251.485</td>
 <td class="gt_row gt_right" headers="book">251.5</td>
 <td class="gt_row gt_right" headers="difference">1e-13</td>
-<td class="gt_row gt_right" headers="matches-book">yes</td>
+<td class="gt_row gt_right" headers="matches_book">yes</td>
 </tr>
 </tbody>
 </table>

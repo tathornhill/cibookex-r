@@ -43,8 +43,8 @@ group_means <- function(data) {
       .by = a
     ) |>
     mutate(
-      conf.low = mean - qt(0.975, n - 1) * se,
-      conf.high = mean + qt(0.975, n - 1) * se
+      conf_low = mean - qt(0.975, n - 1) * se,
+      conf_high = mean + qt(0.975, n - 1) * se
     ) |>
     arrange(a)
 }
@@ -60,7 +60,7 @@ bind_rows("Figure 11.1" = fig_11_1, "Figure 11.2" = fig_11_2, .id = "figure") |>
   ggplot(aes(factor(a), y)) +
   geom_point(colour = "grey60") +
   geom_pointrange(
-    aes(y = mean, ymin = conf.low, ymax = conf.high),
+    aes(y = mean, ymin = conf_low, ymax = conf_high),
     data = bind_rows(
       "Figure 11.1" = group_means(fig_11_1),
       "Figure 11.2" = group_means(fig_11_2),

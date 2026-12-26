@@ -15,7 +15,7 @@ converge <- function(data, tol = 1e-6, digits = 3) {
       dplyr::mutate(
         places = nchar(stringr::str_extract(book, "(?<=\\.)\\d+$")),
         places = dplyr::coalesce(places, 0L),
-        `matches book` = dplyr::case_when(
+        matches_book = dplyr::case_when(
           is.na(book) ~ "",
           abs(modern - as.numeric(book)) <= 0.5 * 10^-places + 1e-9 ~ "yes",
           .default = "no"
@@ -29,11 +29,12 @@ converge <- function(data, tol = 1e-6, digits = 3) {
     gt::fmt_number(c(by_hand, modern), decimals = digits) |>
     gt::cols_label(by_hand = "by hand") |>
     gt::cols_align("right", -quantity)
-  if ("matches book" %in% names(tab)) {
+  if ("matches_book" %in% names(tab)) {
     out <- out |>
+      gt::cols_label(matches_book = "matches book") |>
       gt::tab_style(
         style = list(gt::cell_fill("#FDE7D3"), gt::cell_text(weight = "bold")),
-        locations = gt::cells_body(rows = `matches book` == "no")
+        locations = gt::cells_body(rows = matches_book == "no")
       )
   }
   out
