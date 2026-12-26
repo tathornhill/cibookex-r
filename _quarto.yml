@@ -2,6 +2,7 @@ project:
   type: book
   output-dir: docs
   execute-dir: project
+  post-render: scripts/collect_figures.R
   resources:
     - .nojekyll
 
@@ -10,16 +11,16 @@ book:
   subtitle: "R code for Part II, by hand and with modern tools"
   chapters:
     - index.qmd
-    - 11-why-model.qmd
-    - 12-ip-weighting-msm.qmd
-    - 13-standardization-g-formula.qmd
-    - 14-g-estimation.qmd
-    - 15-outcome-regression-propensity-scores.qmd
-    - 16-instrumental-variables.qmd
-    - 17-causal-survival.qmd
+    - chapters/11_why_model.qmd
+    - chapters/12_ip_weighting_msm.qmd
+    - chapters/13_standardization_g_formula.qmd
+    - chapters/14_g_estimation.qmd
+    - chapters/15_outcome_regression_propensity_scores.qmd
+    - chapters/16_instrumental_variables.qmd
+    - chapters/17_causal_survival.qmd
   appendices:
-    - discrepancies.qmd
-    - session-info.qmd
+    - chapters/discrepancies.qmd
+    - chapters/session_info.qmd
 
 bibliography: bibliography.bib
 

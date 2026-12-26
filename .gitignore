@@ -20,3 +20,6 @@
 /archive/
 
 **/*.quarto_ipynb
+
+# Third-party code in other languages, kept locally for cross-checking
+/reference_code/

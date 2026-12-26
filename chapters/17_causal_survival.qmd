@@ -1,0 +1,557 @@
+# 17. Causal survival analysis
+
+```{r}
+#| label: setup
+source(here::here("R", "setup.R"))
+library(survival)
+
+nhefs <- read_nhefs() |>
+  mutate(
+    # months from January 1983; administrative end of follow-up at 120
+    survtime = if_else(death == 1, (yrdth - 83) * 12 + modth, 120)
+  )
+z <- qnorm(0.975)
+```
+
+```{r}
+#| label: plot-helper
+plot_survival <- function(curves) {
+  ggplot(curves, aes(month, survival, colour = factor(qsmk))) +
+    geom_step() +
+    scale_colour_manual(values = arm_colours, labels = c("Did not quit", "Quit")) +
+    scale_x_continuous(breaks = seq(0, 120, 12)) +
+    coord_cartesian(ylim = c(0.6, 1)) +
+    labs(x = "Months of follow-up", y = "Survival", colour = NULL) +
+    theme(legend.position = "top")
+}
+```
+
+## Program 17.1: nonparametric survival curves
+
+These curves compare quitters with non-quitters.
+They have no causal interpretation without adjustment for $L$.
+
+### By hand
+
+The hazard in month $k$ is deaths over people at risk, and survival is the running product of one minus the hazard.
+
+```{r}
+#| label: km-by-hand
+km_hand <- expand_grid(qsmk = 0:1, month = 1:120) |>
+  mutate(
+    at_risk = map2_dbl(qsmk, month, \(a, k) sum(nhefs$qsmk == a & nhefs$survtime >= k)),
+    deaths = map2_dbl(
+      qsmk, month,
+      \(a, k) sum(nhefs$qsmk == a & nhefs$survtime == k & nhefs$death == 1)
+    ),
+    hazard = deaths / at_risk
+  ) |>
+  mutate(survival = cumprod(1 - hazard), .by = qsmk)
+
+# log-rank test: observed minus expected deaths among quitters
+logrank_hand <- km_hand |>
+  summarise(
+    d = sum(deaths), n = sum(at_risk),
+    d1 = deaths[qsmk == 1], n1 = at_risk[qsmk == 1],
+    .by = month
+  ) |>
+  summarise(
+    difference = sum(d1 - d * n1 / n),
+    variance = sum(d * (n1 / n) * (1 - n1 / n) * (n - d) / (n - 1)),
+    p_value = pchisq(difference^2 / variance, df = 1, lower.tail = FALSE)
+  )
+```
+
+### Modern
+
+```{r}
+#| label: km-modern
+km_fit <- survfit(Surv(survtime, death) ~ qsmk, data = nhefs)
+km_120 <- summary(km_fit, times = 120)$surv
+logrank <- survdiff(Surv(survtime, death) ~ qsmk, data = nhefs)
+```
+
+```{r}
+#| label: fig-km
+#| fig-cap: "Kaplan-Meier curves, as in Figure 17.1."
+plot_survival(km_hand)
+```
+
+### Agreement
+
+```{r}
+#| label: km-converge
+at_120 <- \(curves) curves |>
+  filter(month == 120) |>
+  arrange(qsmk) |>
+  pull(survival)
+
+tibble(
+  quantity = c("120-month survival, non-quitters", "120-month survival, quitters", "Log-rank P"),
+  by_hand = c(at_120(km_hand), logrank_hand$p_value),
+  modern = c(km_120, logrank$pvalue),
+  book = c("0.820", "0.762", "0.005")
+) |>
+  converge()
+```
+
+## Program 17.2: parametric hazards model
+
+Pooled logistic regression on person-months, with a hazard that is quadratic in time and differs by arm:
+$\text{logit} \Pr[D_{k+1} = 1 \mid D_k = 0, A] = \theta_0 + \theta_1 A + \theta_2 A k + \theta_3 A k^2 + \theta_4 k + \theta_5 k^2$.
+
+```{r}
+#| label: person-months
+person_months <- nhefs |>
+  uncount(survtime, .remove = FALSE) |>
+  mutate(k = row_number() - 1, .by = seqn) |>
+  mutate(event = as.integer(k == survtime - 1 & death == 1))
+nrow(person_months)
+```
+
+### By hand
+
+The model depends only on arm and month, so 240 arm-month cells carry the same information as the 176,764 rows.
+In each cell the observed hazard is the outcome and the number at risk is the weight.
+
+```{r}
+#| label: hazards-by-hand
+x_time <- function(a, k) cbind(1, a, k, k^2, a * k, a * k^2)
+
+smooth_curves <- function(cells) {
+  fit <- logit_by_hand(with(cells, x_time(qsmk, k)), cells$hazard, cells$at_risk)
+  cells |>
+    mutate(month = k + 1, fitted = fit$fitted) |>
+    mutate(survival = cumprod(1 - fitted), .by = qsmk) |>
+    select(qsmk, month, survival)
+}
+
+param_hand <- km_hand |>
+  mutate(k = month - 1) |>
+  smooth_curves()
+```
+
+### Modern
+
+```{r}
+#| label: hazards-modern
+hazard_fit <- glm(
+  event ~ qsmk * (k + I(k^2)),
+  family = binomial(), data = person_months
+)
+
+curves_from <- function(fit) {
+  expand_grid(qsmk = 0:1, k = 0:119) |>
+    mutate(hazard = predict(fit, pick(everything()), type = "response"), month = k + 1) |>
+    mutate(survival = cumprod(1 - hazard), .by = qsmk)
+}
+param_modern <- curves_from(hazard_fit)
+```
+
+```{r}
+#| label: fig-parametric
+#| fig-cap: "Survival from the parametric hazards model, as in Figure 17.4."
+plot_survival(param_modern)
+```
+
+### Agreement
+
+```{r}
+#| label: hazards-converge
+tibble(
+  quantity = c("120-month survival, non-quitters", "120-month survival, quitters"),
+  by_hand = at_120(param_hand),
+  modern = at_120(param_modern)
+) |>
+  converge()
+```
+
+The parametric curves are a smooth version of the Kaplan-Meier curves in Program 17.1.
+
+## Program 17.3: IP weighted hazards model
+
+The estimand is now causal: $\Pr[D^{a=1}_{k+1} = 0]$ versus $\Pr[D^{a=0}_{k+1} = 0]$, the survival curves had everyone quit and had nobody quit.
+
+### By hand
+
+Weight each person by $SW^A$, form weighted hazards in the arm-month cells, and smooth them with the same model.
+
+```{r}
+#| label: ipw-by-hand
+ps_formula <- reformulate(l_terms, response = "qsmk")
+x_ps <- model.matrix(ps_formula, data = nhefs)
+
+weight_people <- function(data, ps) {
+  data |>
+    mutate(
+      ps = ps,
+      sw = if_else(qsmk == 1, mean(qsmk) / ps, (1 - mean(qsmk)) / (1 - ps))
+    )
+}
+
+# weighted deaths and people at risk per arm and month
+weighted_cells <- function(data) {
+  data |>
+    summarise(leaving = sum(sw), deaths = sum(sw * death), .by = c(qsmk, survtime)) |>
+    complete(qsmk, survtime = 1:120, fill = list(leaving = 0, deaths = 0)) |>
+    arrange(qsmk, survtime) |>
+    mutate(at_risk = rev(cumsum(rev(leaving))), .by = qsmk) |>
+    mutate(hazard = deaths / at_risk, k = survtime - 1)
+}
+
+nhefs_w <- weight_people(nhefs, logit_by_hand(x_ps, nhefs$qsmk)$fitted)
+nhefs_w |> summarise(min = min(sw), mean = mean(sw), max = max(sw))
+
+ipw_hand <- nhefs_w |>
+  weighted_cells() |>
+  smooth_curves()
+```
+
+### Modern
+
+```{r}
+#| label: ipw-modern
+ps_fit <- glm(ps_formula, family = binomial(), data = nhefs)
+
+ipw_months <- weight_people(nhefs, fitted(ps_fit)) |>
+  select(seqn, sw) |>
+  right_join(person_months, by = "seqn")
+
+ipw_fit <- glm(
+  event ~ qsmk * (k + I(k^2)),
+  family = quasibinomial(), data = ipw_months, weights = sw
+)
+ipw_modern <- curves_from(ipw_fit)
+```
+
+```{r}
+#| label: fig-ipw
+#| fig-cap: "Survival from the IP weighted hazards model, as in Figure 17.6."
+plot_survival(ipw_modern)
+```
+
+### Bootstrap
+
+The month at which the curves are furthest apart is chosen once, in the full sample, and held fixed.
+Choosing it again in every bootstrap sample would mix positive and negative differences.
+
+```{r}
+#| label: ipw-bootstrap
+differences <- function(curves) {
+  curves |>
+    summarise(difference = survival[qsmk == 1] - survival[qsmk == 0], .by = month)
+}
+
+# month at which the curves are furthest apart
+widest_month <- function(curves) {
+  differences(curves) |>
+    slice_max(abs(difference), n = 1) |>
+    pull(month)
+}
+
+survival_contrasts <- function(curves, widest) {
+  differences(curves) |>
+    summarise(
+      at_120 = difference[month == 120],
+      largest = difference[month == widest]
+    )
+}
+
+widest_ipw <- widest_month(ipw_hand)
+
+ipw_contrasts <- function(data) {
+  ps <- logit_by_hand(model.matrix(ps_formula, data), data$qsmk)$fitted
+  weight_people(data, ps) |>
+    weighted_cells() |>
+    smooth_curves() |>
+    survival_contrasts(widest_ipw)
+}
+
+set.seed(17)
+boot_ipw <- map(1:500, \(i) ipw_contrasts(slice_sample(nhefs, prop = 1, replace = TRUE))) |>
+  list_rbind()
+```
+
+### Agreement
+
+```{r}
+#| label: ipw-converge
+ipw_summary <- function(curves) {
+  c(rev(at_120(curves)), unlist(survival_contrasts(curves, widest_month(curves))))
+}
+
+tibble(
+  quantity = c(
+    "120-month survival, a = 1", "120-month survival, a = 0",
+    "Difference at 120 months", "Largest difference"
+  ),
+  by_hand = ipw_summary(ipw_hand),
+  modern = ipw_summary(ipw_modern),
+  book = c("0.807", "0.805", "0.002", "-0.014")
+) |>
+  converge()
+
+tibble(
+  contrast = c("120 months", "largest"),
+  estimate = unlist(survival_contrasts(ipw_modern, widest_ipw)),
+  se = map_dbl(boot_ipw, sd),
+  low = estimate - z * se,
+  high = estimate + z * se
+)
+```
+
+::: {.callout-warning}
+## Differs from the book: largest difference
+The book reports -1.4% (-3.4%, 0.7%) for the largest difference; here it is -1.9% by both routes, with a wider interval.
+The survival estimates and the 120-month difference do match, and the 120-month interval is close to the book's (-4.1%, 3.7%).
+Changing the time trend, the weights or the study population did not recover -1.4%.
+The published Python and Julia notebooks also give -1.9%, so the printed number is probably out of date or a misprint.
+:::
+
+## Program 17.4: parametric g-formula
+
+Same estimand, different modeling assumption: a hazards model conditional on $L$, standardized over the 1629 people.
+
+### By hand
+
+The linear predictor splits into a part that depends on the person and a part that depends on arm and month.
+Their sum gives a 1629 by 120 matrix of hazards; survival is the running product along each row, averaged over people.
+
+```{r}
+#| label: gformula-by-hand
+rhs_l <- reformulate(l_terms)
+x_l <- model.matrix(rhs_l, data = nhefs)
+rows <- match(person_months$seqn, nhefs$seqn)
+x_long <- cbind(x_l[rows, ], with(person_months, x_time(qsmk, k)[, -1]))
+
+g_beta <- logit_by_hand(x_long, person_months$event)$beta
+
+standardized_curves <- function(beta, x_l) {
+  n_l <- ncol(x_l)
+  person_part <- drop(x_l %*% beta[1:n_l])
+  map(0:1, \(a) {
+    time_part <- drop(x_time(a, 0:119)[, -1] %*% beta[-(1:n_l)])
+    hazard <- plogis(outer(person_part, time_part, "+"))
+    log_survival <- log1p(-hazard)
+    # running sum of log(1 - hazard) along months
+    for (j in 2:120) log_survival[, j] <- log_survival[, j] + log_survival[, j - 1]
+    tibble(qsmk = a, month = 1:120, survival = colMeans(exp(log_survival)))
+  }) |>
+    list_rbind()
+}
+g_hand <- standardized_curves(g_beta, x_l)
+```
+
+### Modern
+
+```{r}
+#| label: gformula-modern
+g_fit <- glm(
+  update(rhs_l, event ~ qsmk * (k + I(k^2)) + .),
+  family = binomial(), data = person_months
+)
+
+standardize_survival <- function(fit) {
+  nhefs |>
+    select(-qsmk) |>
+    expand_grid(qsmk = 0:1, k = 0:119) |>
+    mutate(hazard = predict(fit, pick(everything()), type = "response"), month = k + 1) |>
+    mutate(survival = cumprod(1 - hazard), .by = c(seqn, qsmk)) |>
+    summarise(survival = mean(survival), .by = c(qsmk, month))
+}
+g_modern <- standardize_survival(g_fit)
+```
+
+```{r}
+#| label: fig-gformula
+#| fig-cap: "Survival from the parametric g-formula."
+plot_survival(g_modern)
+```
+
+### Agreement
+
+```{r}
+#| label: gformula-converge
+tibble(
+  quantity = c(
+    "120-month survival, a = 1", "120-month survival, a = 0",
+    "Difference at 120 months", "Largest difference"
+  ),
+  by_hand = ipw_summary(g_hand),
+  modern = ipw_summary(g_modern),
+  book = c("0.804", "0.806", "-0.002", "-0.020")
+) |>
+  converge()
+```
+
+These do not match the book, and the reason matters.
+
+::: {.callout-important}
+## The book's number adjusts for a post-baseline variable
+The published code for Program 17.4, in R, SAS, Stata, Python and Julia, includes `smkintensity82_71`, the change in smoking intensity between 1971 and 1982, among the covariates.
+It is not one of the nine baseline confounders, and it is affected by quitting.
+Conditioning on it blocks part of the effect of $A$ on death and can open noncausal paths, so the result no longer estimates $\Pr[D^{a}_{k+1} = 0]$.
+The analysis above adjusts for baseline $L$ only, as the text describes and as Program 17.3 does.
+:::
+
+Adding the variable back reproduces the book:
+
+```{r}
+#| label: gformula-book
+book_fit <- glm(
+  update(rhs_l, event ~ qsmk * (k + I(k^2)) + smkintensity82_71 + .),
+  family = binomial(), data = person_months
+)
+
+tibble(
+  quantity = c(
+    "120-month survival, a = 1", "120-month survival, a = 0",
+    "Difference at 120 months", "Largest difference"
+  ),
+  `baseline L` = ipw_summary(g_modern),
+  `L + smkintensity82_71` = ipw_summary(standardize_survival(book_fit)),
+  book = c(0.804, 0.806, -0.002, -0.020)
+) |>
+  gt::gt() |>
+  gt::fmt_number(-quantity, decimals = 3)
+```
+
+::: {.callout-note}
+## Sign in the book
+The book prints the 120-month difference as 0.2%; its two survival estimates (80.4% and 80.6%) imply -0.2%.
+:::
+
+### Bootstrap
+
+Drawing people with replacement is the same as giving each person an integer weight, so the person-month matrix is built only once.
+Starting each fit from the full-sample coefficients saves iterations.
+
+```{r}
+#| label: gformula-bootstrap
+widest_g <- widest_month(g_modern)
+
+g_contrasts <- function(counts) {
+  keep <- counts[rows] > 0
+  beta <- logit_by_hand(
+    x_long[keep, ], person_months$event[keep], counts[rows][keep],
+    start = g_beta, tol = 1e-6
+  )$beta
+  people <- rep(seq_along(counts), counts)
+  standardized_curves(beta, x_l[people, ]) |> survival_contrasts(widest_g)
+}
+
+set.seed(174)
+draws <- map(1:200, \(i) tabulate(sample.int(nrow(nhefs), replace = TRUE), nrow(nhefs)))
+boot_g <- parallel::mclapply(draws, g_contrasts, mc.cores = 4) |> list_rbind()
+
+tibble(
+  contrast = c("120 months", "largest"),
+  estimate = unlist(survival_contrasts(g_modern, widest_g)),
+  se = map_dbl(boot_g, sd),
+  low = estimate - z * se,
+  high = estimate + z * se
+)
+```
+
+::: {.callout-note}
+## Not comparable with the book's intervals
+The book reports (-4.6%, 4.1%) and (-5.6%, 1.8%), for the model that includes `smkintensity82_71`.
+:::
+
+## Program 17.5: g-estimation of a structural nested AFT model
+
+The model $T^{a=0} = T \exp(\psi A)$ describes how quitting stretches or shrinks survival time.
+$\exp(-\psi)$ is the ratio of median survival under $a = 1$ to that under $a = 0$.
+
+$H(\psi) = T \exp(\psi A)$ is unknown for people alive at $K = 120$ months.
+G-estimation uses instead the indicator $\Delta(\psi)$ that death would have been observed under either treatment, $H(\psi) \le K(\psi)$ with $K(\psi) = K \min(1, e^\psi)$ (Technical Point 17.3).
+
+### By hand
+
+The estimate is the $\psi$ at which $\Delta(\psi)$ is least associated with $A$ given $L$, found on a grid.
+
+```{r}
+#| label: aft-by-hand
+deaths <- nhefs |>
+  mutate(a_resid = qsmk - logit_by_hand(x_ps, qsmk)$fitted) |>
+  filter(death == 1)
+
+# chi-squared statistic for the association of Delta(psi) with A given L
+chi_square <- function(psi, data = deaths) {
+  data |>
+    mutate(
+      h = survtime * exp(psi * qsmk),
+      delta = h <= 120 * min(1, exp(psi)) + 1e-9,
+      score = delta * a_resid
+    ) |>
+    summarise(stat = sum(score)^2 / sum((score - mean(score))^2)) |>
+    pull(stat)
+}
+
+aft_grid <- tibble(psi = seq(-0.5, 0.5, by = 0.001)) |>
+  mutate(stat = map_dbl(psi, chi_square))
+
+psi_flat <- aft_grid |> filter(stat <= min(stat) + 1e-12)
+psi_flat |> summarise(low = min(psi), high = max(psi), stat = min(stat))
+```
+
+The statistic is a step function, so a whole range of values minimizes it.
+
+```{r}
+#| label: fig-aft
+#| fig-cap: "Test statistic for each candidate value. The 95% interval is the range below 3.84."
+ggplot(aft_grid, aes(psi, stat)) +
+  geom_hline(yintercept = 3.84, linetype = "dashed", colour = "grey50") +
+  geom_step(colour = arm_colours[["0"]]) +
+  labs(x = expression(psi), y = "Chi-squared statistic")
+```
+
+```{r}
+#| label: aft-interval-by-hand
+psi_mid <- mean(range(psi_flat$psi))
+
+# nearest rejected value on each side of the estimate
+aft_ci_hand <- c(
+  max(aft_grid$psi[aft_grid$psi < psi_mid & aft_grid$stat > 3.84]),
+  min(aft_grid$psi[aft_grid$psi > psi_mid & aft_grid$stat > 3.84])
+)
+```
+
+### Modern
+
+`optimize()` for the estimate and `uniroot()` for the limits.
+There is no packaged estimator for this model.
+
+```{r}
+#| label: aft-modern
+aft <- optimize(chi_square, interval = c(-0.2, 0.2))
+limit <- function(low, high) {
+  uniroot(\(psi) chi_square(psi) - 3.84, interval = c(low, high), tol = 1e-6)$root
+}
+aft_ci_modern <- c(
+  limit(aft$minimum - 0.2, aft$minimum),
+  limit(aft$minimum, aft$minimum + 0.4)
+)
+```
+
+### Agreement
+
+```{r}
+#| label: aft-converge
+tibble(
+  quantity = c("Minimum of the statistic", "psi, lower 95%", "psi, upper 95%"),
+  by_hand = c(min(psi_flat$stat), aft_ci_hand),
+  modern = c(aft$objective, aft_ci_modern),
+  book = c(NA, "-0.223", "0.333")
+) |>
+  converge(tol = 0.0011)
+
+c(psi = aft$minimum, survival_time_ratio = exp(-aft$minimum))
+```
+
+The limits agree to the 0.001 spacing of the grid.
+
+::: {.callout-note}
+## Differs from the book: point estimate
+The book's estimate of -0.047 is the middle of the flat stretch found by hand; `optimize()` stops at another point of the same stretch, -0.050.
+:::

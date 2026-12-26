@@ -7,7 +7,7 @@ Every program is worked by hand and with modern packages, and the render fails i
 
 ```bash
 quarto render                          # whole book, into docs/
-quarto preview 12-ip-weighting-msm.qmd # one chapter, live
+quarto preview chapters/12_ip_weighting_msm.qmd # one chapter, live
 ```
 
 Dependencies are listed in `DESCRIPTION`; `pak::local_install_deps()` installs them.
@@ -16,12 +16,13 @@ Dependencies are listed in `DESCRIPTION`; `pak::local_install_deps()` installs t
 
 | Path | Contents |
 |---|---|
-| `11-*.qmd` to `17-*.qmd` | one file per chapter |
+| `chapters/` | one file per chapter, plus the list of differences from the book |
 | `R/nhefs.R` | data loading and the confounder terms |
 | `R/by_hand.R` | least squares and logistic regression from matrix operations |
 | `R/converge.R` | agreement tables and the check behind them |
 | `data/nhefs.csv` | NHEFS data |
-| `docs/` | rendered book |
+| `scripts/collect_figures.R` | runs after each render; gathers figures into `docs/figures/` |
+| `docs/` | rendered book: `index.html`, `chapters/`, `figures/` |
 | `_freeze/` | stored results; delete after editing `R/` to force a full re-run |
 
 ## Credits
