@@ -136,8 +136,12 @@ nhefs |>
 ## Program 15.3: stratification on propensity score deciles
 
 The estimand is now the effect within each decile of $\pi(L)$.
-Deciles are cut on ranks, which reproduces the book.
-Cutting at R's default `quantile()` breaks moves four people between deciles and changes the extremes to -0.01 and 6.54.
+
+::: {.callout-note}
+## Depends on how deciles are cut
+Deciles are cut on ranks here, which reproduces the book.
+Cutting at R's default `quantile()` breaks changes the extremes from 0.00 and 6.61 to -0.01 and 6.54.
+:::
 
 ### By hand
 

@@ -300,8 +300,12 @@ tibble(
 )
 ```
 
-The book reports (-4.1%, 3.7%) at 120 months and -1.4% (-3.4%, 0.7%) for the largest difference.
-The survival estimates and the 120-month difference match; the largest difference here is -1.9%, by both routes, and does not reproduce the -1.4% in the book.
+::: {.callout-warning}
+## Unresolved: largest difference
+The book reports -1.4% (-3.4%, 0.7%) for the largest difference; here it is -1.9% by both routes, with a wider interval.
+The survival estimates and the 120-month difference do match, and the 120-month interval is close to the book's (-4.1%, 3.7%).
+Changing the time trend, the weights or the study population did not recover -1.4%.
+:::
 
 ## Program 17.4: parametric g-formula
 
@@ -411,7 +415,10 @@ tibble(
   gt::fmt_number(-quantity, decimals = 3)
 ```
 
-The book prints the 120-month difference as 0.2%; its two survival estimates imply -0.2%.
+::: {.callout-note}
+## Sign in the book
+The book prints the 120-month difference as 0.2%; its two survival estimates (80.4% and 80.6%) imply -0.2%.
+:::
 
 ### Bootstrap
 
@@ -445,7 +452,10 @@ tibble(
 )
 ```
 
+::: {.callout-note}
+## Not comparable with the book's intervals
 The book reports (-4.6%, 4.1%) and (-5.6%, 1.8%), for the model that includes `smkintensity82_71`.
+:::
 
 ## Program 17.5: g-estimation of a structural nested AFT model
 
@@ -539,4 +549,8 @@ c(psi = aft$minimum, survival_time_ratio = exp(-aft$minimum))
 ```
 
 The limits agree to the 0.001 spacing of the grid.
-The book's estimate of -0.047 is the middle of the flat stretch found by hand; `optimize()` stops at another point of the same stretch.
+
+::: {.callout-note}
+## Differs from the book: point estimate
+The book's estimate of -0.047 is the middle of the flat stretch found by hand; `optimize()` stops at another point of the same stretch, -0.050.
+:::

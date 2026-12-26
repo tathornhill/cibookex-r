@@ -167,7 +167,10 @@ tibble(
   converge(tol = 1e-5)
 ```
 
-The book reads its limits off the grid and calls them approximate; the exact upper limit is 4.41.
+::: {.callout-note}
+## Differs from the book: upper limit
+The book reads its limits off the grid and calls them approximate (4.5); the exact upper limit is 4.41.
+:::
 
 ## Program 14.3: two-parameter model
 

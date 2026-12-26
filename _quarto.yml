@@ -18,6 +18,7 @@ book:
     - 16-instrumental-variables.qmd
     - 17-causal-survival.qmd
   appendices:
+    - discrepancies.qmd
     - session-info.qmd
 
 bibliography: bibliography.bib

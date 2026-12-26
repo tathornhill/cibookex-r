@@ -24,9 +24,17 @@ converge <- function(data, tol = 1e-6, digits = 3) {
       ) |>
       dplyr::select(-places)
   }
-  tab |>
+  out <- tab |>
     gt::gt() |>
     gt::fmt_number(c(by_hand, modern), decimals = digits) |>
     gt::cols_label(by_hand = "by hand") |>
     gt::cols_align("right", -quantity)
+  if ("matches book" %in% names(tab)) {
+    out <- out |>
+      gt::tab_style(
+        style = list(gt::cell_fill("#FDE7D3"), gt::cell_text(weight = "bold")),
+        locations = gt::cells_body(rows = `matches book` == "no")
+      )
+  }
+  out
 }

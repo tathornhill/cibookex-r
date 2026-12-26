@@ -8,7 +8,8 @@ Every program is worked twice:
 
 Each program ends with a table that puts the two side by side, next to the number printed in the book (August 2026 edition).
 The table is also a test: `converge()` stops the render if the two routes disagree.
-"Matches book" compares at the number of decimals the book prints.
+"Matches book" compares at the number of decimals the book prints, and rows that do not match are shaded.
+[Where things do not line up](discrepancies.qmd) lists them all.
 
 ## Notation
 
