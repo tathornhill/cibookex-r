@@ -9,6 +9,7 @@ Imports:
     broom,
     cobalt,
     geepack,
+    ggthemes,
     gt,
     here,
     ivreg,

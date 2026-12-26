@@ -66,10 +66,11 @@ bind_rows("Figure 11.1" = fig_11_1, "Figure 11.2" = fig_11_2, .id = "figure") |>
       "Figure 11.2" = group_means(fig_11_2),
       .id = "figure"
     ),
-    colour = arm_colours[["1"]], position = position_nudge(x = 0.15)
+    colour = arm_colours[["1"]]
   ) +
   facet_wrap(vars(figure), scales = "free_x") +
-  labs(x = "A", y = "Y")
+  labs(x = "A", y = "Y") +
+  ggthemes::theme_tufte()
 ```
 
 ### Modern
@@ -78,13 +79,13 @@ A saturated linear model imposes no restriction, so its predictions are the grou
 
 ```{r}
 #| label: means-modern
-fit_2 <- lm(y ~ factor(a), data = fig_11_1)
-fit_4 <- lm(y ~ factor(a), data = fig_11_2)
+fit_2_cat <- lm(y ~ factor(a), data = fig_11_1)
+fit_4_cat <- lm(y ~ factor(a), data = fig_11_2)
 
-means_2 <- predictions(fit_2, by = "a") |>
+means_2 <- predictions(fit_2_cat, by = "a") |>
   as_tibble() |>
   arrange(a)
-means_4 <- predictions(fit_4, by = "a") |>
+means_4 <- predictions(fit_4_cat, by = "a") |>
   as_tibble() |>
   arrange(a)
 ```
@@ -204,6 +205,19 @@ tibble(
   converge()
 ```
 
+Explore fitting polynomials
+
+```{r}
+#| label: explore-polynomials
+fit_3 <- lm(y ~ a + I(a^2), data = fig_11_3)
+quad_90_modern <- predictions(fit_3, newdata = datagrid(a = 90), df = 13)
+quad_90_modern
+```
+
+
+
+
+
 ## Smoothing (Section 11.4)
 
 More parameters mean less smoothing.
@@ -234,6 +248,53 @@ ggplot(curves, aes(a, y)) +
   geom_line(colour = arm_colours[["1"]]) +
   geom_point(data = fig_11_3, colour = arm_colours[["0"]]) +
   facet_wrap(vars(model)) +
+  scale_x_continuous(breaks = c(0, 25, 50, 75)) +
   coord_cartesian(ylim = c(-50, 300)) +
   labs(x = "A", y = "Y")
 ```
+
+### Every degree from 1 to 15
+
+The same data, adding one polynomial term at a time.
+The bands are pointwise 95% confidence intervals, $\hat{y} \pm t_{0.975,\, 15 - d} \times \text{SE}$ for degree $d$.
+
+```{r}
+#| label: fig-degrees
+#| fig-cap: "Polynomial fits of degree 1 to 15 with 95% confidence bands. The axis is cut at -100 and 400, so the widest bands run off the panel."
+#| fig-width: 8
+#| fig-height: 9
+degree_curves <- map(1:15, \(d) {
+  fit <- lm(y ~ poly(a, d), data = fig_11_3)
+  grid <- tibble(a = seq(3, 97, by = 0.25))
+  # degree 15 has no residual degrees of freedom, so no standard error
+  pred <- suppressWarnings(predict(fit, grid, se.fit = TRUE))
+  grid |>
+    mutate(
+      degree = d,
+      y = pred$fit,
+      se = if (fit$df.residual > 0) pred$se.fit else NA_real_,
+      margin = if (fit$df.residual > 0) qt(0.975, fit$df.residual) * se else NA_real_
+    )
+}) |>
+  list_rbind()
+
+ggplot(degree_curves, aes(a, y)) +
+  geom_ribbon(
+    aes(ymin = y - margin, ymax = y + margin),
+    data = filter(degree_curves, degree < 15),
+    fill = arm_colours[["1"]], alpha = 0.25
+  ) +
+  geom_line(colour = arm_colours[["1"]]) +
+  geom_point(data = fig_11_3, colour = arm_colours[["0"]], size = 1) +
+  facet_wrap(vars(degree), ncol = 3, labeller = as_labeller(\(d) str_c("degree ", d))) +
+  scale_x_continuous(breaks = c(0, 25, 50, 75)) +
+  coord_cartesian(ylim = c(-100, 400)) +
+  labs(x = "A", y = "Y")
+```
+
+Up to degree 13 the curves follow the points more closely while the bands widen, most of all near the ends and in gaps in $A$.
+This is the bias-variance trade-off of Section 11.5.
+The narrow band at degree 14 is not a gain in precision.
+One residual degree of freedom is left, and the variance estimated from it happens to be very small.
+Degree 15 has no band: with 16 parameters for 16 people there are no residuals left to estimate the variance from.
+That is missing information, not certainty.

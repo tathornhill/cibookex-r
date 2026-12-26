@@ -281,7 +281,8 @@ smd_modern <- balance$Balance[continuous, "Diff.Adj"]
 ```{r}
 #| label: fig-love
 #| fig-cap: "Absolute standardized mean differences before and after IP weighting."
-love.plot(w_out, stats = "mean.diffs", binary = "std", abs = TRUE, thresholds = c(m = 0.1))
+love.plot(w_out, stats = "mean.diffs", binary = "std", abs = TRUE, thresholds = c(m = 0.1)) +
+  ggthemes::theme_tufte()
 ```
 
 ```{r}

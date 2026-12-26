@@ -265,7 +265,10 @@ window.Quarto = {
   <li><a href="#modern-2" id="toc-modern-2" class="nav-link" data-scroll-target="#modern-2">Modern</a></li>
   <li><a href="#agreement-2" id="toc-agreement-2" class="nav-link" data-scroll-target="#agreement-2">Agreement</a></li>
   </ul></li>
-  <li><a href="#smoothing-section-11.4" id="toc-smoothing-section-11.4" class="nav-link" data-scroll-target="#smoothing-section-11.4">Smoothing (Section 11.4)</a></li>
+  <li><a href="#smoothing-section-11.4" id="toc-smoothing-section-11.4" class="nav-link" data-scroll-target="#smoothing-section-11.4">Smoothing (Section 11.4)</a>
+  <ul class="collapse">
+  <li><a href="#every-degree-from-1-to-15" id="toc-every-degree-from-1-to-15" class="nav-link" data-scroll-target="#every-degree-from-1-to-15">Every degree from 1 to 15</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -431,10 +434,11 @@ window.Quarto = {
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Figure 11.2"</span> <span class="ot">=</span> <span class="fu">group_means</span>(fig_11_2),</span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">.id =</span> <span class="st">"figure"</span></span>
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    ),</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">colour =</span> arm_colours[[<span class="st">"1"</span>]], <span class="at">position =</span> <span class="fu">position_nudge</span>(<span class="at">x =</span> <span class="fl">0.15</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">colour =</span> arm_colours[[<span class="st">"1"</span>]]</span>
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
 <span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="fu">vars</span>(figure), <span class="at">scales =</span> <span class="st">"free_x"</span>) <span class="sc">+</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"A"</span>, <span class="at">y =</span> <span class="st">"Y"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"A"</span>, <span class="at">y =</span> <span class="st">"Y"</span>) <span class="sc">+</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  ggthemes<span class="sc">::</span><span class="fu">theme_tufte</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div id="fig-means" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -453,13 +457,13 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <h3 class="anchored" data-anchor-id="modern">Modern</h3>
 <p>A saturated linear model imposes no restriction, so its predictions are the group means.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fit_2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> <span class="fu">factor</span>(a), <span class="at">data =</span> fig_11_1)</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>fit_4 <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> <span class="fu">factor</span>(a), <span class="at">data =</span> fig_11_2)</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fit_2_cat <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> <span class="fu">factor</span>(a), <span class="at">data =</span> fig_11_1)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>fit_4_cat <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> <span class="fu">factor</span>(a), <span class="at">data =</span> fig_11_2)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>means_2 <span class="ot">&lt;-</span> <span class="fu">predictions</span>(fit_2, <span class="at">by =</span> <span class="st">"a"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>means_2 <span class="ot">&lt;-</span> <span class="fu">predictions</span>(fit_2_cat, <span class="at">by =</span> <span class="st">"a"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(a)</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>means_4 <span class="ot">&lt;-</span> <span class="fu">predictions</span>(fit_4, <span class="at">by =</span> <span class="st">"a"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>means_4 <span class="ot">&lt;-</span> <span class="fu">predictions</span>(fit_4_cat, <span class="at">by =</span> <span class="st">"a"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
 <span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(a)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -475,23 +479,23 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
 <span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">converge</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div id="igiidlmvmp" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#igiidlmvmp table {
+<div id="xptjaguyti" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#xptjaguyti table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#igiidlmvmp thead, #igiidlmvmp tbody, #igiidlmvmp tfoot, #igiidlmvmp tr, #igiidlmvmp td, #igiidlmvmp th {
+#xptjaguyti thead, #xptjaguyti tbody, #xptjaguyti tfoot, #xptjaguyti tr, #xptjaguyti td, #xptjaguyti th {
   border-style: none;
 }
 
-#igiidlmvmp p {
+#xptjaguyti p {
   margin: 0;
   padding: 0;
 }
 
-#igiidlmvmp .gt_table {
+#xptjaguyti .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -517,12 +521,12 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-left-color: #D3D3D3;
 }
 
-#igiidlmvmp .gt_caption {
+#xptjaguyti .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#igiidlmvmp .gt_title {
+#xptjaguyti .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -534,7 +538,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-width: 0;
 }
 
-#igiidlmvmp .gt_subtitle {
+#xptjaguyti .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -546,7 +550,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-top-width: 0;
 }
 
-#igiidlmvmp .gt_heading {
+#xptjaguyti .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -558,13 +562,13 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#igiidlmvmp .gt_bottom_border {
+#xptjaguyti .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#igiidlmvmp .gt_col_headings {
+#xptjaguyti .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -579,7 +583,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#igiidlmvmp .gt_col_heading {
+#xptjaguyti .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -599,7 +603,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   overflow-x: hidden;
 }
 
-#igiidlmvmp .gt_column_spanner_outer {
+#xptjaguyti .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -611,15 +615,15 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 4px;
 }
 
-#igiidlmvmp .gt_column_spanner_outer:first-child {
+#xptjaguyti .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#igiidlmvmp .gt_column_spanner_outer:last-child {
+#xptjaguyti .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#igiidlmvmp .gt_column_spanner {
+#xptjaguyti .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -631,11 +635,11 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   width: 100%;
 }
 
-#igiidlmvmp .gt_spanner_row {
+#xptjaguyti .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#igiidlmvmp .gt_group_heading {
+#xptjaguyti .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -661,7 +665,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   text-align: left;
 }
 
-#igiidlmvmp .gt_empty_group_heading {
+#xptjaguyti .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -676,15 +680,15 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   vertical-align: middle;
 }
 
-#igiidlmvmp .gt_from_md > :first-child {
+#xptjaguyti .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#igiidlmvmp .gt_from_md > :last-child {
+#xptjaguyti .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#igiidlmvmp .gt_row {
+#xptjaguyti .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -703,7 +707,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   overflow-x: hidden;
 }
 
-#igiidlmvmp .gt_stub {
+#xptjaguyti .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -716,7 +720,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#igiidlmvmp .gt_stub_row_group {
+#xptjaguyti .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -730,15 +734,15 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   vertical-align: top;
 }
 
-#igiidlmvmp .gt_row_group_first td {
+#xptjaguyti .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#igiidlmvmp .gt_row_group_first th {
+#xptjaguyti .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#igiidlmvmp .gt_summary_row {
+#xptjaguyti .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -748,16 +752,16 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#igiidlmvmp .gt_first_summary_row {
+#xptjaguyti .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#igiidlmvmp .gt_first_summary_row.thick {
+#xptjaguyti .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#igiidlmvmp .gt_last_summary_row {
+#xptjaguyti .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -767,7 +771,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-color: #D3D3D3;
 }
 
-#igiidlmvmp .gt_grand_summary_row {
+#xptjaguyti .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -777,7 +781,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#igiidlmvmp .gt_first_grand_summary_row {
+#xptjaguyti .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -787,7 +791,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-top-color: #D3D3D3;
 }
 
-#igiidlmvmp .gt_last_grand_summary_row_top {
+#xptjaguyti .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -797,11 +801,11 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-color: #D3D3D3;
 }
 
-#igiidlmvmp .gt_striped {
+#xptjaguyti .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#igiidlmvmp .gt_table_body {
+#xptjaguyti .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -810,7 +814,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-color: #D3D3D3;
 }
 
-#igiidlmvmp .gt_footnotes {
+#xptjaguyti .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -824,7 +828,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#igiidlmvmp .gt_footnote {
+#xptjaguyti .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -833,7 +837,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#igiidlmvmp .gt_sourcenotes {
+#xptjaguyti .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -847,7 +851,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#igiidlmvmp .gt_sourcenote {
+#xptjaguyti .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -855,72 +859,72 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#igiidlmvmp .gt_left {
+#xptjaguyti .gt_left {
   text-align: left;
 }
 
-#igiidlmvmp .gt_center {
+#xptjaguyti .gt_center {
   text-align: center;
 }
 
-#igiidlmvmp .gt_right {
+#xptjaguyti .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#igiidlmvmp .gt_font_normal {
+#xptjaguyti .gt_font_normal {
   font-weight: normal;
 }
 
-#igiidlmvmp .gt_font_bold {
+#xptjaguyti .gt_font_bold {
   font-weight: bold;
 }
 
-#igiidlmvmp .gt_font_italic {
+#xptjaguyti .gt_font_italic {
   font-style: italic;
 }
 
-#igiidlmvmp .gt_super {
+#xptjaguyti .gt_super {
   font-size: 65%;
 }
 
-#igiidlmvmp .gt_footnote_marks {
+#xptjaguyti .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#igiidlmvmp .gt_asterisk {
+#xptjaguyti .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#igiidlmvmp .gt_indent_1 {
+#xptjaguyti .gt_indent_1 {
   text-indent: 5px;
 }
 
-#igiidlmvmp .gt_indent_2 {
+#xptjaguyti .gt_indent_2 {
   text-indent: 10px;
 }
 
-#igiidlmvmp .gt_indent_3 {
+#xptjaguyti .gt_indent_3 {
   text-indent: 15px;
 }
 
-#igiidlmvmp .gt_indent_4 {
+#xptjaguyti .gt_indent_4 {
   text-indent: 20px;
 }
 
-#igiidlmvmp .gt_indent_5 {
+#xptjaguyti .gt_indent_5 {
   text-indent: 25px;
 }
 
-#igiidlmvmp .katex-display {
+#xptjaguyti .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#igiidlmvmp div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#xptjaguyti div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1069,23 +1073,23 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
 <span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">converge</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div id="uuxbhocrji" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#uuxbhocrji table {
+<div id="qykbbqzhrh" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#qykbbqzhrh table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#uuxbhocrji thead, #uuxbhocrji tbody, #uuxbhocrji tfoot, #uuxbhocrji tr, #uuxbhocrji td, #uuxbhocrji th {
+#qykbbqzhrh thead, #qykbbqzhrh tbody, #qykbbqzhrh tfoot, #qykbbqzhrh tr, #qykbbqzhrh td, #qykbbqzhrh th {
   border-style: none;
 }
 
-#uuxbhocrji p {
+#qykbbqzhrh p {
   margin: 0;
   padding: 0;
 }
 
-#uuxbhocrji .gt_table {
+#qykbbqzhrh .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1111,12 +1115,12 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-left-color: #D3D3D3;
 }
 
-#uuxbhocrji .gt_caption {
+#qykbbqzhrh .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#uuxbhocrji .gt_title {
+#qykbbqzhrh .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -1128,7 +1132,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-width: 0;
 }
 
-#uuxbhocrji .gt_subtitle {
+#qykbbqzhrh .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1140,7 +1144,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-top-width: 0;
 }
 
-#uuxbhocrji .gt_heading {
+#qykbbqzhrh .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1152,13 +1156,13 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#uuxbhocrji .gt_bottom_border {
+#qykbbqzhrh .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#uuxbhocrji .gt_col_headings {
+#qykbbqzhrh .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1173,7 +1177,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#uuxbhocrji .gt_col_heading {
+#qykbbqzhrh .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1193,7 +1197,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   overflow-x: hidden;
 }
 
-#uuxbhocrji .gt_column_spanner_outer {
+#qykbbqzhrh .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1205,15 +1209,15 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 4px;
 }
 
-#uuxbhocrji .gt_column_spanner_outer:first-child {
+#qykbbqzhrh .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#uuxbhocrji .gt_column_spanner_outer:last-child {
+#qykbbqzhrh .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#uuxbhocrji .gt_column_spanner {
+#qykbbqzhrh .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1225,11 +1229,11 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   width: 100%;
 }
 
-#uuxbhocrji .gt_spanner_row {
+#qykbbqzhrh .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#uuxbhocrji .gt_group_heading {
+#qykbbqzhrh .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1255,7 +1259,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   text-align: left;
 }
 
-#uuxbhocrji .gt_empty_group_heading {
+#qykbbqzhrh .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1270,15 +1274,15 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   vertical-align: middle;
 }
 
-#uuxbhocrji .gt_from_md > :first-child {
+#qykbbqzhrh .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#uuxbhocrji .gt_from_md > :last-child {
+#qykbbqzhrh .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#uuxbhocrji .gt_row {
+#qykbbqzhrh .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1297,7 +1301,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   overflow-x: hidden;
 }
 
-#uuxbhocrji .gt_stub {
+#qykbbqzhrh .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1310,7 +1314,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#uuxbhocrji .gt_stub_row_group {
+#qykbbqzhrh .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1324,15 +1328,15 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   vertical-align: top;
 }
 
-#uuxbhocrji .gt_row_group_first td {
+#qykbbqzhrh .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#uuxbhocrji .gt_row_group_first th {
+#qykbbqzhrh .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#uuxbhocrji .gt_summary_row {
+#qykbbqzhrh .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1342,16 +1346,16 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#uuxbhocrji .gt_first_summary_row {
+#qykbbqzhrh .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#uuxbhocrji .gt_first_summary_row.thick {
+#qykbbqzhrh .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#uuxbhocrji .gt_last_summary_row {
+#qykbbqzhrh .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1361,7 +1365,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-color: #D3D3D3;
 }
 
-#uuxbhocrji .gt_grand_summary_row {
+#qykbbqzhrh .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1371,7 +1375,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#uuxbhocrji .gt_first_grand_summary_row {
+#qykbbqzhrh .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1381,7 +1385,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-top-color: #D3D3D3;
 }
 
-#uuxbhocrji .gt_last_grand_summary_row_top {
+#qykbbqzhrh .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1391,11 +1395,11 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-color: #D3D3D3;
 }
 
-#uuxbhocrji .gt_striped {
+#qykbbqzhrh .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#uuxbhocrji .gt_table_body {
+#qykbbqzhrh .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1404,7 +1408,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-color: #D3D3D3;
 }
 
-#uuxbhocrji .gt_footnotes {
+#qykbbqzhrh .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1418,7 +1422,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#uuxbhocrji .gt_footnote {
+#qykbbqzhrh .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1427,7 +1431,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#uuxbhocrji .gt_sourcenotes {
+#qykbbqzhrh .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1441,7 +1445,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#uuxbhocrji .gt_sourcenote {
+#qykbbqzhrh .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1449,72 +1453,72 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#uuxbhocrji .gt_left {
+#qykbbqzhrh .gt_left {
   text-align: left;
 }
 
-#uuxbhocrji .gt_center {
+#qykbbqzhrh .gt_center {
   text-align: center;
 }
 
-#uuxbhocrji .gt_right {
+#qykbbqzhrh .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#uuxbhocrji .gt_font_normal {
+#qykbbqzhrh .gt_font_normal {
   font-weight: normal;
 }
 
-#uuxbhocrji .gt_font_bold {
+#qykbbqzhrh .gt_font_bold {
   font-weight: bold;
 }
 
-#uuxbhocrji .gt_font_italic {
+#qykbbqzhrh .gt_font_italic {
   font-style: italic;
 }
 
-#uuxbhocrji .gt_super {
+#qykbbqzhrh .gt_super {
   font-size: 65%;
 }
 
-#uuxbhocrji .gt_footnote_marks {
+#qykbbqzhrh .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#uuxbhocrji .gt_asterisk {
+#qykbbqzhrh .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#uuxbhocrji .gt_indent_1 {
+#qykbbqzhrh .gt_indent_1 {
   text-indent: 5px;
 }
 
-#uuxbhocrji .gt_indent_2 {
+#qykbbqzhrh .gt_indent_2 {
   text-indent: 10px;
 }
 
-#uuxbhocrji .gt_indent_3 {
+#qykbbqzhrh .gt_indent_3 {
   text-indent: 15px;
 }
 
-#uuxbhocrji .gt_indent_4 {
+#qykbbqzhrh .gt_indent_4 {
   text-indent: 20px;
 }
 
-#uuxbhocrji .gt_indent_5 {
+#qykbbqzhrh .gt_indent_5 {
   text-indent: 25px;
 }
 
-#uuxbhocrji .katex-display {
+#qykbbqzhrh .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#uuxbhocrji div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#qykbbqzhrh div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1623,23 +1627,23 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 <span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
 <span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">converge</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div id="eohfwgjbbm" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#eohfwgjbbm table {
+<div id="szpmdrhlee" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#szpmdrhlee table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#eohfwgjbbm thead, #eohfwgjbbm tbody, #eohfwgjbbm tfoot, #eohfwgjbbm tr, #eohfwgjbbm td, #eohfwgjbbm th {
+#szpmdrhlee thead, #szpmdrhlee tbody, #szpmdrhlee tfoot, #szpmdrhlee tr, #szpmdrhlee td, #szpmdrhlee th {
   border-style: none;
 }
 
-#eohfwgjbbm p {
+#szpmdrhlee p {
   margin: 0;
   padding: 0;
 }
 
-#eohfwgjbbm .gt_table {
+#szpmdrhlee .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1665,12 +1669,12 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-left-color: #D3D3D3;
 }
 
-#eohfwgjbbm .gt_caption {
+#szpmdrhlee .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#eohfwgjbbm .gt_title {
+#szpmdrhlee .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -1682,7 +1686,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-width: 0;
 }
 
-#eohfwgjbbm .gt_subtitle {
+#szpmdrhlee .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1694,7 +1698,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-top-width: 0;
 }
 
-#eohfwgjbbm .gt_heading {
+#szpmdrhlee .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1706,13 +1710,13 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#eohfwgjbbm .gt_bottom_border {
+#szpmdrhlee .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#eohfwgjbbm .gt_col_headings {
+#szpmdrhlee .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1727,7 +1731,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#eohfwgjbbm .gt_col_heading {
+#szpmdrhlee .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1747,7 +1751,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   overflow-x: hidden;
 }
 
-#eohfwgjbbm .gt_column_spanner_outer {
+#szpmdrhlee .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1759,15 +1763,15 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 4px;
 }
 
-#eohfwgjbbm .gt_column_spanner_outer:first-child {
+#szpmdrhlee .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#eohfwgjbbm .gt_column_spanner_outer:last-child {
+#szpmdrhlee .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#eohfwgjbbm .gt_column_spanner {
+#szpmdrhlee .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1779,11 +1783,11 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   width: 100%;
 }
 
-#eohfwgjbbm .gt_spanner_row {
+#szpmdrhlee .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#eohfwgjbbm .gt_group_heading {
+#szpmdrhlee .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1809,7 +1813,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   text-align: left;
 }
 
-#eohfwgjbbm .gt_empty_group_heading {
+#szpmdrhlee .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1824,15 +1828,15 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   vertical-align: middle;
 }
 
-#eohfwgjbbm .gt_from_md > :first-child {
+#szpmdrhlee .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#eohfwgjbbm .gt_from_md > :last-child {
+#szpmdrhlee .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#eohfwgjbbm .gt_row {
+#szpmdrhlee .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1851,7 +1855,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   overflow-x: hidden;
 }
 
-#eohfwgjbbm .gt_stub {
+#szpmdrhlee .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1864,7 +1868,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#eohfwgjbbm .gt_stub_row_group {
+#szpmdrhlee .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1878,15 +1882,15 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   vertical-align: top;
 }
 
-#eohfwgjbbm .gt_row_group_first td {
+#szpmdrhlee .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#eohfwgjbbm .gt_row_group_first th {
+#szpmdrhlee .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#eohfwgjbbm .gt_summary_row {
+#szpmdrhlee .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1896,16 +1900,16 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#eohfwgjbbm .gt_first_summary_row {
+#szpmdrhlee .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#eohfwgjbbm .gt_first_summary_row.thick {
+#szpmdrhlee .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#eohfwgjbbm .gt_last_summary_row {
+#szpmdrhlee .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1915,7 +1919,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-color: #D3D3D3;
 }
 
-#eohfwgjbbm .gt_grand_summary_row {
+#szpmdrhlee .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1925,7 +1929,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#eohfwgjbbm .gt_first_grand_summary_row {
+#szpmdrhlee .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1935,7 +1939,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-top-color: #D3D3D3;
 }
 
-#eohfwgjbbm .gt_last_grand_summary_row_top {
+#szpmdrhlee .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1945,11 +1949,11 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-color: #D3D3D3;
 }
 
-#eohfwgjbbm .gt_striped {
+#szpmdrhlee .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#eohfwgjbbm .gt_table_body {
+#szpmdrhlee .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1958,7 +1962,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-bottom-color: #D3D3D3;
 }
 
-#eohfwgjbbm .gt_footnotes {
+#szpmdrhlee .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1972,7 +1976,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#eohfwgjbbm .gt_footnote {
+#szpmdrhlee .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1981,7 +1985,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#eohfwgjbbm .gt_sourcenotes {
+#szpmdrhlee .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1995,7 +1999,7 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   border-right-color: #D3D3D3;
 }
 
-#eohfwgjbbm .gt_sourcenote {
+#szpmdrhlee .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -2003,72 +2007,72 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
   padding-right: 5px;
 }
 
-#eohfwgjbbm .gt_left {
+#szpmdrhlee .gt_left {
   text-align: left;
 }
 
-#eohfwgjbbm .gt_center {
+#szpmdrhlee .gt_center {
   text-align: center;
 }
 
-#eohfwgjbbm .gt_right {
+#szpmdrhlee .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#eohfwgjbbm .gt_font_normal {
+#szpmdrhlee .gt_font_normal {
   font-weight: normal;
 }
 
-#eohfwgjbbm .gt_font_bold {
+#szpmdrhlee .gt_font_bold {
   font-weight: bold;
 }
 
-#eohfwgjbbm .gt_font_italic {
+#szpmdrhlee .gt_font_italic {
   font-style: italic;
 }
 
-#eohfwgjbbm .gt_super {
+#szpmdrhlee .gt_super {
   font-size: 65%;
 }
 
-#eohfwgjbbm .gt_footnote_marks {
+#szpmdrhlee .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#eohfwgjbbm .gt_asterisk {
+#szpmdrhlee .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#eohfwgjbbm .gt_indent_1 {
+#szpmdrhlee .gt_indent_1 {
   text-indent: 5px;
 }
 
-#eohfwgjbbm .gt_indent_2 {
+#szpmdrhlee .gt_indent_2 {
   text-indent: 10px;
 }
 
-#eohfwgjbbm .gt_indent_3 {
+#szpmdrhlee .gt_indent_3 {
   text-indent: 15px;
 }
 
-#eohfwgjbbm .gt_indent_4 {
+#szpmdrhlee .gt_indent_4 {
   text-indent: 20px;
 }
 
-#eohfwgjbbm .gt_indent_5 {
+#szpmdrhlee .gt_indent_5 {
   text-indent: 25px;
 }
 
-#eohfwgjbbm .katex-display {
+#szpmdrhlee .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#eohfwgjbbm div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#szpmdrhlee div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -2139,33 +2143,45 @@ Figure&nbsp;1.1: Data from Figures 11.1 and 11.2 with group means and 95% interv
 </div>
 </div>
 </div>
+<p>Explore fitting polynomials</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>fit_3 <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> a <span class="sc">+</span> <span class="fu">I</span>(a<span class="sc">^</span><span class="dv">2</span>), <span class="at">data =</span> fig_11_3)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>quad_90_modern <span class="ot">&lt;-</span> <span class="fu">predictions</span>(fit_3, <span class="at">newdata =</span> <span class="fu">datagrid</span>(<span class="at">a =</span> <span class="dv">90</span>), <span class="at">df =</span> <span class="dv">13</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>quad_90_modern</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;   a Estimate Std. Error    t Pr(&gt;|t|)    S 2.5 % 97.5 % Df</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt;  90      197       25.2 7.83   &lt;0.001 18.4   143    251 13</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="co">#&gt; Type: response</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </section>
 </section>
 <section id="smoothing-section-11.4" class="level2">
 <h2 class="anchored" data-anchor-id="smoothing-section-11.4">Smoothing (Section 11.4)</h2>
 <p>More parameters mean less smoothing. With 16 parameters for 16 people the curve interpolates the data. The vertical segments are the residuals that least squares minimises.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>fits <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">15</span>) <span class="sc">|&gt;</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_names</span>(\(d) <span class="fu">str_c</span>(<span class="st">"degree "</span>, d)) <span class="sc">|&gt;</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">map</span>(\(d) <span class="fu">lm</span>(y <span class="sc">~</span> <span class="fu">poly</span>(a, d), <span class="at">data =</span> fig_11_3))</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>curves <span class="ot">&lt;-</span> fits <span class="sc">|&gt;</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">map</span>(\(fit) <span class="fu">tibble</span>(<span class="at">a =</span> <span class="fu">seq</span>(<span class="dv">3</span>, <span class="dv">97</span>, <span class="at">by =</span> <span class="fl">0.25</span>)) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">y =</span> <span class="fu">predict</span>(fit, <span class="fu">pick</span>(a)))) <span class="sc">|&gt;</span></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list_rbind</span>(<span class="at">names_to =</span> <span class="st">"model"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">model =</span> <span class="fu">fct_inorder</span>(model))</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>residuals <span class="ot">&lt;-</span> fits <span class="sc">|&gt;</span></span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">map</span>(\(fit) <span class="fu">mutate</span>(fig_11_3, <span class="at">fitted =</span> <span class="fu">fitted</span>(fit))) <span class="sc">|&gt;</span></span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list_rbind</span>(<span class="at">names_to =</span> <span class="st">"model"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">model =</span> <span class="fu">fct_inorder</span>(model))</span>
-<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(curves, <span class="fu">aes</span>(a, y)) <span class="sc">+</span></span>
-<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="fu">aes</span>(<span class="at">xend =</span> a, <span class="at">yend =</span> fitted), <span class="at">data =</span> residuals, <span class="at">colour =</span> <span class="st">"grey70"</span>) <span class="sc">+</span></span>
-<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">colour =</span> arm_colours[[<span class="st">"1"</span>]]) <span class="sc">+</span></span>
-<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> fig_11_3, <span class="at">colour =</span> arm_colours[[<span class="st">"0"</span>]]) <span class="sc">+</span></span>
-<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="fu">vars</span>(model)) <span class="sc">+</span></span>
-<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">50</span>, <span class="dv">300</span>)) <span class="sc">+</span></span>
-<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"A"</span>, <span class="at">y =</span> <span class="st">"Y"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>fits <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">15</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set_names</span>(\(d) <span class="fu">str_c</span>(<span class="st">"degree "</span>, d)) <span class="sc">|&gt;</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">map</span>(\(d) <span class="fu">lm</span>(y <span class="sc">~</span> <span class="fu">poly</span>(a, d), <span class="at">data =</span> fig_11_3))</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>curves <span class="ot">&lt;-</span> fits <span class="sc">|&gt;</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">map</span>(\(fit) <span class="fu">tibble</span>(<span class="at">a =</span> <span class="fu">seq</span>(<span class="dv">3</span>, <span class="dv">97</span>, <span class="at">by =</span> <span class="fl">0.25</span>)) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">y =</span> <span class="fu">predict</span>(fit, <span class="fu">pick</span>(a)))) <span class="sc">|&gt;</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list_rbind</span>(<span class="at">names_to =</span> <span class="st">"model"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">model =</span> <span class="fu">fct_inorder</span>(model))</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>residuals <span class="ot">&lt;-</span> fits <span class="sc">|&gt;</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">map</span>(\(fit) <span class="fu">mutate</span>(fig_11_3, <span class="at">fitted =</span> <span class="fu">fitted</span>(fit))) <span class="sc">|&gt;</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list_rbind</span>(<span class="at">names_to =</span> <span class="st">"model"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">model =</span> <span class="fu">fct_inorder</span>(model))</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(curves, <span class="fu">aes</span>(a, y)) <span class="sc">+</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_segment</span>(<span class="fu">aes</span>(<span class="at">xend =</span> a, <span class="at">yend =</span> fitted), <span class="at">data =</span> residuals, <span class="at">colour =</span> <span class="st">"grey70"</span>) <span class="sc">+</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">colour =</span> arm_colours[[<span class="st">"1"</span>]]) <span class="sc">+</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> fig_11_3, <span class="at">colour =</span> arm_colours[[<span class="st">"0"</span>]]) <span class="sc">+</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="fu">vars</span>(model)) <span class="sc">+</span></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">25</span>, <span class="dv">50</span>, <span class="dv">75</span>)) <span class="sc">+</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">50</span>, <span class="dv">300</span>)) <span class="sc">+</span></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"A"</span>, <span class="at">y =</span> <span class="st">"Y"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div id="fig-smoothing" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -2179,8 +2195,54 @@ Figure&nbsp;1.2: Polynomial fits of degree 1, 2 and 15 to the data in Figure 11.
 </div>
 </div>
 </div>
+<section id="every-degree-from-1-to-15" class="level3">
+<h3 class="anchored" data-anchor-id="every-degree-from-1-to-15">Every degree from 1 to 15</h3>
+<p>The same data, adding one polynomial term at a time. The bands are pointwise 95% confidence intervals, <span class="math inline">\(\hat{y} \pm t_{0.975,\, 15 - d} \times \text{SE}\)</span> for degree <span class="math inline">\(d\)</span>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>degree_curves <span class="ot">&lt;-</span> <span class="fu">map</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">15</span>, \(d) {</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(y <span class="sc">~</span> <span class="fu">poly</span>(a, d), <span class="at">data =</span> fig_11_3)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  grid <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">a =</span> <span class="fu">seq</span>(<span class="dv">3</span>, <span class="dv">97</span>, <span class="at">by =</span> <span class="fl">0.25</span>))</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># degree 15 has no residual degrees of freedom, so no standard error</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>  pred <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">predict</span>(fit, grid, <span class="at">se.fit =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  grid <span class="sc">|&gt;</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>      <span class="at">degree =</span> d,</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>      <span class="at">y =</span> pred<span class="sc">$</span>fit,</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>      <span class="at">se =</span> <span class="cf">if</span> (fit<span class="sc">$</span>df.residual <span class="sc">&gt;</span> <span class="dv">0</span>) pred<span class="sc">$</span>se.fit <span class="cf">else</span> <span class="cn">NA_real_</span>,</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>      <span class="at">margin =</span> <span class="cf">if</span> (fit<span class="sc">$</span>df.residual <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="fu">qt</span>(<span class="fl">0.975</span>, fit<span class="sc">$</span>df.residual) <span class="sc">*</span> se <span class="cf">else</span> <span class="cn">NA_real_</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>}) <span class="sc">|&gt;</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list_rbind</span>()</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(degree_curves, <span class="fu">aes</span>(a, y)) <span class="sc">+</span></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(</span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">ymin =</span> y <span class="sc">-</span> margin, <span class="at">ymax =</span> y <span class="sc">+</span> margin),</span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> <span class="fu">filter</span>(degree_curves, degree <span class="sc">&lt;</span> <span class="dv">15</span>),</span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> arm_colours[[<span class="st">"1"</span>]], <span class="at">alpha =</span> <span class="fl">0.25</span></span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">colour =</span> arm_colours[[<span class="st">"1"</span>]]) <span class="sc">+</span></span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> fig_11_3, <span class="at">colour =</span> arm_colours[[<span class="st">"0"</span>]], <span class="at">size =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="fu">vars</span>(degree), <span class="at">ncol =</span> <span class="dv">3</span>, <span class="at">labeller =</span> <span class="fu">as_labeller</span>(\(d) <span class="fu">str_c</span>(<span class="st">"degree "</span>, d))) <span class="sc">+</span></span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">25</span>, <span class="dv">50</span>, <span class="dv">75</span>)) <span class="sc">+</span></span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">100</span>, <span class="dv">400</span>)) <span class="sc">+</span></span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"A"</span>, <span class="at">y =</span> <span class="st">"Y"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-degrees" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-degrees-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../figures/11_why_model/fig-degrees-1.png" class="img-fluid figure-img" width="768">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-degrees-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1.3: Polynomial fits of degree 1 to 15 with 95% confidence bands. The axis is cut at -100 and 400, so the widest bands run off the panel.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Up to degree 13 the curves follow the points more closely while the bands widen, most of all near the ends and in gaps in <span class="math inline">\(A\)</span>. This is the bias-variance trade-off of Section 11.5. The narrow band at degree 14 is not a gain in precision. One residual degree of freedom is left, and the variance estimated from it happens to be very small. Degree 15 has no band: with 16 parameters for 16 people there are no residuals left to estimate the variance from. That is missing information, not certainty.</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->

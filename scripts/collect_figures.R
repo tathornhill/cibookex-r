@@ -9,6 +9,13 @@ purrr::walk(figure_dirs, \(dir) {
   chapter <- stringr::str_remove(fs::path_file(dir), "_files$")
   page <- fs::path(chapters_dir, chapter, ext = "html")
   pngs <- fs::dir_ls(dir, recurse = TRUE, type = "file")
+
+  # Rendering one chapter can leave empty folders for the others.
+  # Keep the figures already collected for them.
+  if (length(pngs) == 0) {
+    fs::dir_delete(dir)
+    return()
+  }
   stopifnot(fs::file_exists(page), all(fs::path_ext(pngs) == "png"))
 
   target <- here::here("docs", "figures", chapter)
