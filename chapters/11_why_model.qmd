@@ -5,7 +5,7 @@
 source(here::here("R", "setup.R"))
 ```
 
-This chapter is about estimating $E[Y \mid A = a]$, not a causal effect.
+This chapter is about estimating $E[Y \mid A = a]$, not *necessarily* a causal effect.
 
 ## Program 11.1: sample averages by treatment level
 
@@ -43,8 +43,8 @@ group_means <- function(data) {
       .by = a
     ) |>
     mutate(
-      conf_low = mean - qt(0.975, n - 1) * se,
-      conf_high = mean + qt(0.975, n - 1) * se
+      conf_low = mean - qt(p = 0.975, df = n - 1) * se,
+      conf_high = mean + qt(p = 0.975, df = n - 1) * se
     ) |>
     arrange(a)
 }
@@ -213,10 +213,6 @@ fit_3 <- lm(y ~ a + I(a^2), data = fig_11_3)
 quad_90_modern <- predictions(fit_3, newdata = datagrid(a = 90), df = 13)
 quad_90_modern
 ```
-
-
-
-
 
 ## Smoothing (Section 11.4)
 
